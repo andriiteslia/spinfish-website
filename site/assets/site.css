@@ -119,11 +119,11 @@ img { max-width: 100%; height: auto; display: block; }
 .store.is-gold { background: linear-gradient(var(--gold1), var(--gold2)); color: var(--gold-ink); box-shadow: 0 5px 0 var(--gold-edge); }
 .store.is-gold:hover { color: var(--gold-ink); }
 .store.is-gold:active { box-shadow: 0 2px 0 var(--gold-edge); }
-.hero__fan { position: relative; z-index: 2; width: 800px; max-width: 100%; height: 470px; margin: 56px auto 0; pointer-events: none; }
+.hero__fan { position: relative; z-index: 2; width: 860px; max-width: 100%; height: 470px; margin: 56px auto 0; pointer-events: none; }
 .hero__dev { position: absolute; bottom: -1px; }
 .hero__dev .ft__phone { width: 100%; }
 .hero__dev.is-c { left: 50%; width: 320px; height: 450px; margin-left: -160px; overflow: hidden; z-index: 2; }
-.hero__dev.is-l, .hero__dev.is-r { width: 230px; height: 300px; overflow: hidden; }
+.hero__dev.is-l, .hero__dev.is-r { width: 270px; height: 360px; overflow: hidden; }
 .hero__dev.is-l { left: 30px; transform: rotate(-9deg); transform-origin: bottom right; }
 .hero__dev.is-r { right: 30px; transform: rotate(9deg); transform-origin: bottom left; }
 .hero__st { position: absolute; z-index: 3; padding: 10px 16px; border-radius: 20px; background: #fff; color: #0b2540; font-size: 15px; font-weight: 700; white-space: nowrap;
@@ -155,8 +155,8 @@ img { max-width: 100%; height: auto; display: block; }
   .hero__lead { font-size: 16px; }
   .hero__fan { height: 340px; margin-top: 44px; }
   .hero__dev.is-c { width: 236px; height: 330px; margin-left: -118px; }
-  .hero__dev.is-l, .hero__dev.is-r { width: 150px; height: 200px; }
-  .hero__dev.is-l { left: -14px; } .hero__dev.is-r { right: -14px; }
+  .hero__dev.is-l, .hero__dev.is-r { width: 172px; height: 240px; }
+  .hero__dev.is-l { left: -26px; } .hero__dev.is-r { right: -26px; }
   .hero__st { font-size: 13px; padding: 8px 12px; }
   .hero__st.is-a { left: 4px; top: 0; } .hero__st.is-b { right: 4px; top: 4px; }
 }
