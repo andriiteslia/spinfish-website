@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261201g';                      // cache-busting for site.css
+const V = '20261201h';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -65,7 +65,16 @@ ${P.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonic
 <link rel="stylesheet" href="/assets/site.css?v=${V}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${t.desc}">
-<meta property="og:image" content="${ORIGIN}/assets/shot-lakes${lang === 'en' ? '-en' : ''}.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spin Fish">
+<meta property="og:url" content="${ORIGIN}${url(lang, page)}">
+<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'uk_UA'}">
+<meta property="og:image" content="${ORIGIN}/assets/og${lang === 'en' ? '-en' : ''}.jpg?v=${V}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${lang === 'en' ? 'Spin Fish: catch a pike right on your phone' : 'Spin Fish: лови щуку прямо в телефоні'}">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="${isHome ? 'is-hero' : ''}">
 <a class="skip" href="#main">${t.skip}</a>
