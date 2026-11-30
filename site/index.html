@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261130b">
+<link rel="stylesheet" href="/assets/site.css?v=20261130c">
 <meta property="og:title" content="Spin Fish — спінінгова риболовля">
 <meta property="og:description" content="Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes-4.webp">
@@ -137,9 +137,9 @@
   </div>
 </section>
 <script>
-  // the features: each block shows its items in turn, 15 s each, while it is on the screen; a tap shows an item at once
+  // the features: each block shows its items in turn, 9 s each, while it is on the screen; a tap shows an item at once
   (function () {
-    var STEP = 15000, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var STEP = 9000, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     [].forEach.call(document.querySelectorAll('.ft'), function (ft) {
       var its = ft.querySelectorAll('.ft__it'), pics = ft.querySelectorAll('.ft__screen img'), on = 0, timer = 0, seen = false;
       function show(i) {

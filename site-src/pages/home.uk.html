@@ -110,9 +110,9 @@
   </div>
 </section>
 <script>
-  // the features: each block shows its items in turn, 15 s each, while it is on the screen; a tap shows an item at once
+  // the features: each block shows its items in turn, 9 s each, while it is on the screen; a tap shows an item at once
   (function () {
-    var STEP = 15000, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var STEP = 9000, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     [].forEach.call(document.querySelectorAll('.ft'), function (ft) {
       var its = ft.querySelectorAll('.ft__it'), pics = ft.querySelectorAll('.ft__screen img'), on = 0, timer = 0, seen = false;
       function show(i) {
