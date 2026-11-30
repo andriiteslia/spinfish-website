@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261130j">
+<link rel="stylesheet" href="/assets/site.css?v=20261130k">
 <meta property="og:title" content="Spin Fish — спінінгова риболовля">
 <meta property="og:description" content="Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes.webp">
@@ -120,10 +120,10 @@
   <div class="wrap">
     <h2 class="sec-h">Як це виглядає</h2>
     <div class="shots">
-      <figure><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/shot-lakes.webp" alt="Вибір водойми: Дніпро з погодою" width="390" height="844" loading="lazy"></div></div><figcaption>Куди сьогодні?</figcaption></figure>
-      <figure><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/shot-cast.webp" alt="Закид на Фегені у Швеції, ранковий туман" width="390" height="844" loading="lazy"></div></div><figcaption>Закид свайпом</figcaption></figure>
-      <figure><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/shot-net.webp" alt="Щука біля берега — час для підсака" width="390" height="844" loading="lazy"></div></div><figcaption>Підсак!</figcaption></figure>
-      <figure><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/shot-records.webp" alt="Рекорди водойми: найбільша риба кожного виду" width="390" height="844" loading="lazy"></div></div><figcaption>Рекорди водойми</figcaption></figure>
+      <figure><div class="ft__phone"><div class="ft__screen"><video class="is-on" data-src="/assets/clip-lakes.mp4" poster="/assets/clip-lakes.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Гортаємо водойми: Прилбичі, Березівка, Дністер, Дніпро"></video></div></div><figcaption>Куди сьогодні?</figcaption></figure>
+      <figure><div class="ft__phone"><div class="ft__screen"><video class="is-on" data-src="/assets/clip-cast.mp4" poster="/assets/clip-cast.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Закид свайпом на Фегені у Швеції"></video></div></div><figcaption>Закид свайпом</figcaption></figure>
+      <figure><div class="ft__phone"><div class="ft__screen"><video class="is-on" data-src="/assets/clip-net.mp4" poster="/assets/clip-net.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Щука біля берега: тиснемо, коли крапка в зеленому, — і вона в підсаку"></video></div></div><figcaption>Підсак!</figcaption></figure>
+      <figure><div class="ft__phone"><div class="ft__screen"><video class="is-on" data-src="/assets/clip-records.mp4" poster="/assets/clip-records.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Трофеї водойми: найбільша риба кожного виду"></video></div></div><figcaption>Рекорди водойми</figcaption></figure>
     </div>
   </div>
 </section>
@@ -178,6 +178,22 @@
     });
   })();
 </script>
+<script>
+  // 30.11: «Як це виглядає» — short clips from the game; each plays only while on the screen; with «reduce motion» — its still frame
+  (function () {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var vs = document.querySelectorAll('#screens video[data-src]');
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else v.pause();
+      });
+    }, { threshold: 0.3 });
+    [].forEach.call(vs, function (v) { io.observe(v); });
+  })();
+</script>
 </main>
 <footer class="foot"><div class="wrap">
   <nav><a href="/support/">Підтримка</a><a href="/privacy/">Політика конфіденційності</a><a href="/terms/">Умови користування</a><a href="/delete-account/">Видалити акаунт</a></nav>
@@ -192,7 +208,7 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261130j" defer></script>
+<script src="/assets/hero-water.js?v=20261130k" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>
