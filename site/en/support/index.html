@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Support — Spin Fish</title>
-<meta name="description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on Ukrainian waters.">
+<meta name="description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.">
 <meta name="theme-color" content="#eff2f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1424" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://spinfish.app/en/support/">
@@ -14,15 +14,16 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261130c">
+<link rel="stylesheet" href="/assets/site.css?v=20261130d">
 <meta property="og:title" content="Support — Spin Fish">
-<meta property="og:description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on Ukrainian waters.">
+<meta property="og:description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes-4.webp">
 </head>
 <body class="">
 <header class="top"><div class="wrap">
   <a class="top__logo" href="/en/" aria-label="Spin Fish — Home"><img src="/assets/logo.webp" alt="Spin Fish" width="72" height="40"></a>
-  <nav class="top__nav" aria-label="Home"><span class="top__links"><a href="/en/#about">About the game</a><a href="/en/#screens">How it looks</a><a href="/en/support/" aria-current="true">Support</a><details class="more"><summary>More<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="more__menu"><a href="/en/privacy/">Privacy Policy</a><a href="/en/terms/">Terms of Use</a><a href="/en/delete-account/">Delete your account</a></div></details></span><span class="lang"><a href="/support/" hreflang="uk" lang="uk">УКР</a><a href="/en/support/" hreflang="en" lang="en" aria-current="true">ENG</a></span></nav>
+  <nav class="top__nav" aria-label="Home"><span class="top__links"><a href="/en/#about">About the game</a><a href="/en/#screens">How it looks</a><a href="/en/support/" aria-current="true">Support</a><details class="more"><summary>More<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="more__menu"><a href="/en/privacy/">Privacy Policy</a><a href="/en/terms/">Terms of Use</a><a href="/en/delete-account/">Delete your account</a></div></details></span><span class="lang"><a href="/support/" hreflang="uk" lang="uk">УКР</a><a href="/en/support/" hreflang="en" lang="en" aria-current="true">ENG</a></span><button class="top__burger" type="button" aria-expanded="false" aria-controls="topMenu" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg></button></nav>
+  <div class="top__menu" id="topMenu" hidden><nav aria-label="Menu"><a href="/en/#about">About the game</a><a href="/en/#screens">How it looks</a><a href="/en/support/" aria-current="true">Support</a><p>Documents</p><a href="/en/privacy/">Privacy Policy</a><a href="/en/terms/">Terms of Use</a><a href="/en/delete-account/">Delete your account</a></nav></div>
 </div></header>
 <main id="main">
 <div class="wrap narrow">
@@ -83,6 +84,12 @@
   <p>Write to us: <a href="mailto:support@spinfish.app">support@spinfish.app</a></p>
   <p>© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine</p>
 </div></footer>
+<script>(function () { var b = document.querySelector('.top__burger'), m = document.getElementById('topMenu'); if (!b || !m) return;   // phones: the menu under the burger
+  function set(on) { m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); document.documentElement.classList.toggle('is-menu', on); }
+  b.addEventListener('click', function () { set(m.hidden); });
+  m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
+  matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>

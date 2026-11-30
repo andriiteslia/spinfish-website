@@ -26,7 +26,6 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--top) + 12px); scroll-behavior: smooth; }
-@media (max-width: 760px) { html { scroll-padding-top: calc(var(--top) + 56px); } }   /* phones: the header has a second row (the tabs) */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
@@ -72,17 +71,25 @@ img { max-width: 100%; height: auto; display: block; }
 .lang a + a { border-left: 1px solid var(--line); }
 .lang a:hover { color: var(--ink); }
 .lang a[aria-current="true"] { background: var(--ink); color: var(--bg); }
-@media (max-width: 760px) {                         /* phones: the tabs go under the logo, scroll sideways */
-  .top .wrap { flex-wrap: wrap; row-gap: 0; padding-top: 8px; }
-  .top__nav { display: contents; }
-  .lang { margin-left: auto; }
-  .top__links { order: 3; width: calc(100% + 2 * var(--gutter)); margin: 8px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter);
-    border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; gap: 20px; }
-  .top__links::-webkit-scrollbar { display: none; }
-  .top__links a, .more > summary { min-height: 42px; }
-  /* the tabs scroll sideways; the dropdown hangs from the whole header (its containing block), so the scroll doesn't clip it */
-  .more { position: static; }
-  .more__menu { top: calc(100% + 6px); left: auto; right: 12px; }
+.top__burger, .top__menu { display: none; }
+@media (max-width: 760px) {                         /* 30.11: phones — the logo, the languages and a burger; the links in a menu under the bar */
+  .top__links { display: none; }
+  .top__nav { justify-content: flex-end; align-items: center; gap: 12px; }
+  .top__burger { all: unset; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -8px;
+    border-radius: 8px; color: var(--ink); cursor: pointer; }
+  .top__burger:focus-visible { outline: 2px solid var(--blue); }
+  .top__burger path { stroke: currentColor; stroke-width: 2; stroke-linecap: round; transition: transform .2s ease, opacity .2s ease; transform-origin: 12px 12px; }
+  .top__burger[aria-expanded="true"] .b1 { transform: translateY(5px) rotate(45deg); }
+  .top__burger[aria-expanded="true"] .b2 { opacity: 0; }
+  .top__burger[aria-expanded="true"] .b3 { transform: translateY(-5px) rotate(-45deg); }
+  .top__menu:not([hidden]) { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-bottom: 1px solid var(--line);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, .12); max-height: calc(100vh - var(--top)); overflow-y: auto; }
+  .top__menu nav { display: flex; flex-direction: column; padding: 8px var(--gutter) 16px; }
+  .top__menu a { padding: 14px 0; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .top__menu a[aria-current="true"] { color: var(--blue); }
+  .top__menu p { margin: 20px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .top__menu p ~ a { font-size: 15px; font-weight: 500; padding: 12px 0; }
+  .top__menu a:last-child { border-bottom: 0; }
 }
 
 /* hero (home) */

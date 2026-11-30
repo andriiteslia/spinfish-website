@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261130c';                      // cache-busting for site.css
+const V = '20261130d';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -28,10 +28,10 @@ const PAGES = {
 const NAV = ['support', 'privacy', 'terms', 'delete'];   // the footer: all four
 const MORE = ['privacy', 'terms', 'delete'];             // the header: «Підтримка» + these three under «Додатково»
 const T = {
-  uk: { desc: 'Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України.',
-    home: 'Головна', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Івано-Франківськ, Україна', write: 'Пишіть нам', skip: 'До змісту' },
-  en: { desc: 'Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on Ukrainian waters.',
-    home: 'Home', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content' },
+  uk: { desc: 'Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.',
+    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Івано-Франківськ, Україна', write: 'Пишіть нам', skip: 'До змісту' },
+  en: { desc: 'Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.',
+    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content' },
 };
 const url = (lang, p) => `/${lang === 'en' ? 'en/' : ''}${PAGES[p].path}`;
 
@@ -68,7 +68,8 @@ ${P.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonic
 <body class="${isHome ? 'is-hero' : ''}">
 <header class="top"><div class="wrap">
   <a class="top__logo" href="${url(lang, 'home')}" aria-label="Spin Fish — ${t.home}"><img src="/assets/logo.webp" alt="Spin Fish" width="72" height="40"></a>
-  <nav class="top__nav" aria-label="${t.home}"><span class="top__links">${nav}</span><span class="lang"><a href="${url('uk', page)}" hreflang="uk" lang="uk"${lang === 'uk' ? ' aria-current="true"' : ''}>УКР</a><a href="${url('en', page)}" hreflang="en" lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>ENG</a></span></nav>
+  <nav class="top__nav" aria-label="${t.home}"><span class="top__links">${nav}</span><span class="lang"><a href="${url('uk', page)}" hreflang="uk" lang="uk"${lang === 'uk' ? ' aria-current="true"' : ''}>УКР</a><a href="${url('en', page)}" hreflang="en" lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>ENG</a></span><button class="top__burger" type="button" aria-expanded="false" aria-controls="topMenu" aria-label="${t.menu}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg></button></nav>
+  <div class="top__menu" id="topMenu" hidden><nav aria-label="${t.menu}">${anchor('about')}${anchor('screens')}${link('support')}<p>${t.docs}</p>${MORE.map(link).join('')}</nav></div>
 </div></header>
 <main id="main">
 ${body.trim()}
@@ -78,6 +79,12 @@ ${body.trim()}
   <p>${t.write}: <a href="mailto:${EMAIL}">${EMAIL}</a></p>
   <p>${t.copy}</p>
 </div></footer>
+<script>(function () { var b = document.querySelector('.top__burger'), m = document.getElementById('topMenu'); if (!b || !m) return;   // phones: the menu under the burger
+  function set(on) { m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); document.documentElement.classList.toggle('is-menu', on); }
+  b.addEventListener('click', function () { set(m.hidden); });
+  m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
+  matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>
