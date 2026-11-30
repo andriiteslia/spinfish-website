@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261130k">
+<link rel="stylesheet" href="/assets/site.css?v=20261130l">
 <meta property="og:title" content="Spin Fish — spinning fishing game">
 <meta property="og:description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes-en.webp">
@@ -40,7 +40,8 @@
     <span class="hero__st is-a" aria-hidden="true">Pike 3.17 kg</span>
     <span class="hero__st is-b" aria-hidden="true">+45 XP</span>
     <div class="hero__dev is-l"><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/shot-cast-en.webp" alt="" width="390" height="844"></div></div></div>
-    <div class="hero__dev is-c"><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/hero-pike-en.webp" alt="A pike just caught on the Dnipro: 62 cm, 3.17 kg" width="600" height="1298"></div></div></div>
+    <div class="hero__catch" aria-hidden="true"><img src="/assets/catch-pike.webp" alt="" width="501" height="142"><b>Pike</b><span>62 cm · 3.17 kg · <i>+1</i></span><em>+45 XP</em></div>
+    <div class="hero__dev is-c"><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/hero-scene-en.webp" alt="A pike just caught on the Dnipro: 62 cm, 3.17 kg" width="600" height="1298"></div></div></div>
     <div class="hero__dev is-r"><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/ft-fight-en.webp" alt="" width="560" height="1212"></div></div></div>
   </div>
 </section>
@@ -208,7 +209,7 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261130k" defer></script>
+<script src="/assets/hero-water.js?v=20261130l" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>
