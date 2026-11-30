@@ -261,7 +261,7 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 
 /* 23.11 (076): spinfish.app/i/<code> — «Друг запрошує вас у Spin Fish»: the gift, the code (copy), the store buttons */
 .inv { padding: 48px 0 24px; text-align: center; }
-.inv__ico { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 20px; background: #fff4d6; color: #7a5300; }
+.inv__ico { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 20px; background: #1765b5; color: #fff; box-shadow: 0 5px 0 #0e4a86; }   /* 1.12: blue like the feature cards — white icon 5.9 : 1 */
 .inv h1 { margin: 16px 0 8px; font-size: clamp(26px, 4.4vw, 34px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
 .inv__lead { margin: 0 auto; max-width: 520px; color: var(--sub); font-size: 16px; line-height: 1.5; }
 .inv__code { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 28px auto 8px; max-width: 360px; height: 64px; padding: 0 12px 0 20px;
