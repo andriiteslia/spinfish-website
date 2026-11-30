@@ -219,6 +219,11 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 .partners__row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px 56px; }
 .partners__row li { display: flex; align-items: center; justify-content: center; height: 64px; }
 .partners__row img { display: block; max-width: none; }
+.partners__row a { display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 6px; border-radius: 12px; }
+@media (hover: hover) {
+  .partners__row a { transition: transform .2s ease, opacity .2s ease; }
+  .partners__row a:hover { transform: translateY(-3px); opacity: .8; }
+}
 @media (max-width: 640px) {
   .partners__row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 16px; }
   .partners__row img { transform: scale(.85); }
