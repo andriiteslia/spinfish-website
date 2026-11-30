@@ -161,9 +161,27 @@ main { padding-bottom: 0; }
 .shots { display: grid; gap: 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 640px) { .shots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
   .shots figure { scroll-snap-align: center; } }
-.shots figure { margin: 0; padding: 10px 10px 14px; background: var(--card); border-radius: 28px; box-shadow: 0 6px 0 var(--line); }
-.shots img { border-radius: 20px; background: var(--bg2); aspect-ratio: 390 / 844; object-fit: cover; width: 100%; }
-.shots figcaption { margin-top: 12px; text-align: center; font-size: 15px; font-weight: 700; }
+.shots figure { margin: 0; padding: 20px 0 16px; display: flex; flex-direction: column; align-items: center; background: var(--card); border-radius: 28px; box-shadow: 0 6px 0 var(--line);
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease; }
+.shots .ft__phone { width: 78%; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.shots figcaption { margin-top: 14px; text-align: center; font-size: 15px; font-weight: 700; }
+@media (max-width: 640px) { .shots .ft__phone { width: 72%; } }
+
+/* 30.11 (E): mouse hovers — only where there is a mouse; none with «reduce motion» */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shots figure:hover { transform: translateY(-6px); box-shadow: 0 12px 0 var(--line); }
+  .shots figure:hover .ft__phone { transform: rotate(-2deg) scale(1.03); }
+  .store:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(0, 20, 40, .35); }
+  .store.is-gold:hover { box-shadow: 0 7px 0 var(--gold-edge); filter: brightness(1.05); }
+  .nums li { transition: transform .2s ease; }
+  .nums li:hover { transform: translateY(-3px) rotate(-1deg); }
+  .ft { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+  .ft .ft__phone { transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .ft:hover .ft__phone { transform: translateY(-14px) rotate(-1.5deg); }
+  .ft.is-rev:hover .ft__phone { transform: translateY(-14px) rotate(1.5deg); }
+  .card { transition: transform .2s ease, box-shadow .2s ease; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 9px 0 var(--line); }
+}
 
 /* «Скоро в сторах» — the water again, at the very bottom of the home page */
 .cta { margin-top: 80px; padding: 96px 0 104px; text-align: center; }
@@ -262,7 +280,7 @@ main { padding-bottom: 0; }
 .ft.is-run .ft__it.is-on .ft__bar b { animation: ft-bar 9s linear forwards; }
 .ft.is-paused .ft__it.is-on .ft__bar b { animation-play-state: paused; }
 @keyframes ft-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ft__pic { align-self: end; display: flex; justify-content: center; padding-top: 48px; height: 560px; overflow: hidden; }
+.ft__pic { align-self: end; display: flex; justify-content: center; align-items: flex-start; padding-top: 48px; height: 560px; overflow: hidden; }   /* flex-start: the phone keeps its own height (stretch squashed it) */
 /* the phone: a superellipse body and screen (an SVG mask — the same in every browser) */
 .ft__phone { position: relative; flex: none; width: 290px; aspect-ratio: 280 / 587; background: #0b0f19;
   -webkit-mask: url(/assets/phone-outer.svg) center / 100% 100% no-repeat; mask: url(/assets/phone-outer.svg) center / 100% 100% no-repeat; }
