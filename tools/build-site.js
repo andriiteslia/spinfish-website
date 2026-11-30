@@ -29,7 +29,7 @@ const NAV = ['support', 'privacy', 'terms', 'delete'];   // the footer: all four
 const MORE = ['privacy', 'terms', 'delete'];             // the header: «Підтримка» + these three under «Додатково»
 const T = {
   uk: { desc: 'Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.',
-    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Івано-Франківськ, Україна', write: 'Пишіть нам', skip: 'До змісту' },
+    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Пишіть нам', skip: 'До змісту' },
   en: { desc: 'Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.',
     home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content' },
 };
