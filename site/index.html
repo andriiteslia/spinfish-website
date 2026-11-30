@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261130n">
+<link rel="stylesheet" href="/assets/site.css?v=20261130o">
 <meta property="og:title" content="Spin Fish — спінінгова риболовля">
 <meta property="og:description" content="Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes.webp">
@@ -78,9 +78,9 @@
         </ol>
       </div>
       <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
-        <img class="is-on" src="/assets/ft-lakes.webp" alt="Вибір водойми: Дніпро, погода й риба" width="560" height="1212" loading="lazy">
-        <img src="/assets/ft-europe.webp" alt="Карта: куди летимо — Норвегія, Швеція, Польща, Україна" width="560" height="1212" loading="lazy" aria-hidden="true">
-        <img src="/assets/ft-level.webp" alt="Мій рівень: 30 рівень, звання Рибалка" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <video class="is-on" data-src="/assets/ftv-lakes.mp4" poster="/assets/ftv-lakes.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Вибір водойми: Дніпро, погода й риба"></video>
+        <video data-src="/assets/ftv-europe.mp4" poster="/assets/ftv-europe.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Карта: куди летимо — Норвегія, Швеція, Польща, Україна" aria-hidden="true"></video>
+        <video data-src="/assets/ftv-level.mp4" poster="/assets/ftv-level.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Мій рівень: 30 рівень, звання Рибалка" aria-hidden="true"></video>
       </div></div></div>
     </div>
     <div class="ft is-orange" id="ft3">
@@ -94,9 +94,9 @@
         </ol>
       </div>
       <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
-        <img class="is-on" src="/assets/ft-lures-jerk.webp" alt="Мої приманки: Select Jerkid у кольорі Lime" width="560" height="1212" loading="lazy">
-        <img src="/assets/ft-tackle.webp" alt="Магазин снастей: вудлища" width="560" height="1212" loading="lazy" aria-hidden="true">
-        <img src="/assets/ft-kits.webp" alt="Мої комплекти: вудлище, котушка, шнур і їхній стан" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <video class="is-on" data-src="/assets/ftv-lures.mp4" poster="/assets/ftv-lures.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Мої приманки: Select Jerkid у кольорі Lime"></video>
+        <video data-src="/assets/ftv-tackle.mp4" poster="/assets/ftv-tackle.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Магазин снастей: вудлища" aria-hidden="true"></video>
+        <video data-src="/assets/ftv-kits.mp4" poster="/assets/ftv-kits.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Мої комплекти: вудлище, котушка, шнур і їхній стан" aria-hidden="true"></video>
       </div></div></div>
     </div>
     <div class="ft is-rev is-violet" id="ft4">
@@ -110,9 +110,9 @@
         </ol>
       </div>
       <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
-        <img class="is-on" src="/assets/ft-board-pod.webp" alt="Лідерборд «Сьогодні»: троє найкращих за рибою дня на п’єдесталі" width="560" height="1212" loading="lazy">
-        <img src="/assets/ft-battle.webp" alt="Перемога в батлі на Дунаї: 5,420 кг проти 4,100 кг" width="560" height="1212" loading="lazy" aria-hidden="true">
-        <img src="/assets/ft-fest.webp" alt="Змагання дня: банер PERCH MASTER і мої тури" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <video class="is-on" data-src="/assets/ftv-board.mp4" poster="/assets/ftv-board.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Лідерборд «Сьогодні»: троє найкращих за рибою дня на п’єдесталі"></video>
+        <video data-src="/assets/ftv-battle.mp4" poster="/assets/ftv-battle.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Перемога в батлі на Дунаї: 5,420 кг проти 4,100 кг" aria-hidden="true"></video>
+        <video data-src="/assets/ftv-fest.mp4" poster="/assets/ftv-fest.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Змагання дня: банер PERCH MASTER і мої тури" aria-hidden="true"></video>
       </div></div></div>
     </div>
   </div>
@@ -218,7 +218,7 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261130n" defer></script>
+<script src="/assets/hero-water.js?v=20261130o" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>

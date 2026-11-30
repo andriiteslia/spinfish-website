@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261130n">
+<link rel="stylesheet" href="/assets/site.css?v=20261130o">
 <meta property="og:title" content="Spin Fish — spinning fishing game">
 <meta property="og:description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes-en.webp">
@@ -78,9 +78,9 @@
         </ol>
       </div>
       <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
-        <img class="is-on" src="/assets/ft-lakes-en.webp" alt="Choosing a water: the Dnipro, its weather and fish" width="560" height="1212" loading="lazy">
-        <img src="/assets/ft-europe-en.webp" alt="The map: where to fly — Norway, Sweden, Poland, Ukraine" width="560" height="1212" loading="lazy" aria-hidden="true">
-        <img src="/assets/ft-level-en.webp" alt="My level: level 30, the Angler rank" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <video class="is-on" data-src="/assets/ftv-lakes-en.mp4" poster="/assets/ftv-lakes-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Choosing a water: the Dnipro, its weather and fish"></video>
+        <video data-src="/assets/ftv-europe-en.mp4" poster="/assets/ftv-europe-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="The map: where to fly — Norway, Sweden, Poland, Ukraine" aria-hidden="true"></video>
+        <video data-src="/assets/ftv-level-en.mp4" poster="/assets/ftv-level-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="My level: level 30, the Angler rank" aria-hidden="true"></video>
       </div></div></div>
     </div>
     <div class="ft is-orange" id="ft3">
@@ -94,9 +94,9 @@
         </ol>
       </div>
       <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
-        <img class="is-on" src="/assets/ft-lures-jerk-en.webp" alt="My lures: Select Jerkid in Lime" width="560" height="1212" loading="lazy">
-        <img src="/assets/ft-tackle-en.webp" alt="The tackle shop: rods" width="560" height="1212" loading="lazy" aria-hidden="true">
-        <img src="/assets/ft-kits-en.webp" alt="My kits: the rod, reel and line and their condition" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <video class="is-on" data-src="/assets/ftv-lures-en.mp4" poster="/assets/ftv-lures-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="My lures: Select Jerkid in Lime"></video>
+        <video data-src="/assets/ftv-tackle-en.mp4" poster="/assets/ftv-tackle-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="The tackle shop: rods" aria-hidden="true"></video>
+        <video data-src="/assets/ftv-kits-en.mp4" poster="/assets/ftv-kits-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="My kits: the rod, reel and line and their condition" aria-hidden="true"></video>
       </div></div></div>
     </div>
     <div class="ft is-rev is-violet" id="ft4">
@@ -110,9 +110,9 @@
         </ol>
       </div>
       <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
-        <img class="is-on" src="/assets/ft-board-pod-en.webp" alt="The «Today» leaderboard: the top three by the fish of the day on a podium" width="560" height="1212" loading="lazy">
-        <img src="/assets/ft-battle-en.webp" alt="A battle won on the Danube: 5.420 kg against 4.100 kg" width="560" height="1212" loading="lazy" aria-hidden="true">
-        <img src="/assets/ft-fest-en.webp" alt="Daily competition: the PERCH MASTER banner and my rounds" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <video class="is-on" data-src="/assets/ftv-board-en.mp4" poster="/assets/ftv-board-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="The «Today» leaderboard: the top three by the fish of the day on a podium"></video>
+        <video data-src="/assets/ftv-battle-en.mp4" poster="/assets/ftv-battle-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="A battle won on the Danube: 5.420 kg against 4.100 kg" aria-hidden="true"></video>
+        <video data-src="/assets/ftv-fest-en.mp4" poster="/assets/ftv-fest-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Daily competition: the PERCH MASTER banner and my rounds" aria-hidden="true"></video>
       </div></div></div>
     </div>
   </div>
@@ -218,7 +218,7 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261130n" defer></script>
+<script src="/assets/hero-water.js?v=20261130o" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>
