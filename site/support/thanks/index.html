@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дякуємо! — Spin Fish</title>
 <meta name="description" content="Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.">
-<meta name="theme-color" content="#eff2f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1424" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eaf4fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071a2c" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://spinfish.app/support/thanks/">
 <link rel="alternate" hreflang="uk" href="https://spinfish.app/support/thanks/">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261130h">
+<link rel="stylesheet" href="/assets/site.css?v=20261130i">
 <meta property="og:title" content="Дякуємо! — Spin Fish">
 <meta property="og:description" content="Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes.webp">
@@ -40,6 +40,8 @@
   <p>Пишіть нам: <a href="mailto:support@spinfish.app">support@spinfish.app</a></p>
   <p>© 2026 Spin Fish · Andrii Teslia, Івано-Франківськ, Україна</p>
 </div></footer>
+<script>(function () { var t = document.querySelector('.top'); if (!t) return;   // 30.11 (E): the bar turns solid once the page is scrolled
+  function f() { t.classList.toggle('is-solid', scrollY > 8); } f(); addEventListener('scroll', f, { passive: true }); })();</script>
 <script>(function () { var b = document.querySelector('.top__burger'), m = document.getElementById('topMenu'); if (!b || !m) return;   // phones: the menu under the burger
   function set(on) { m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); document.documentElement.classList.toggle('is-menu', on); }
   b.addEventListener('click', function () { set(m.hidden); });

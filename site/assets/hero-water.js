@@ -2,8 +2,10 @@
    The pointer (mouse or finger) draws rings and scares the fish; a tap is a cast: the curious ones come to look at it.
    The sun's light runs over the bottom (caustics) and bends with the ripples. */
 (function () {
-  const hero = document.querySelector('.hero');
-  if (!hero) return;
+  // 30.11 (redesign E): bright water; it runs in every [data-water] block — the hero and «Скоро в сторах» at the bottom
+  const blocks = document.querySelectorAll('[data-water]');
+  blocks.forEach((hero, nth) => water(hero, nth));
+  function water(hero, nth) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const cv = document.createElement('canvas');
@@ -80,7 +82,7 @@
     bg.save();
     bg.translate(f.x + (shadow ? 4 + f.depth * 6 : 0), f.y + (shadow ? 6 + f.depth * 9 : 0));
     bg.rotate(f.a);
-    bg.fillStyle = shadow ? `rgba(0,6,16,${.28 * depthFade})` : `rgba(${c[0] * depthFade + 14 * (1 - depthFade)},${c[1] * depthFade + 40 * (1 - depthFade)},${c[2] * depthFade + 66 * (1 - depthFade)},.95)`;
+    bg.fillStyle = shadow ? `rgba(0,30,60,${.3 * depthFade})` : `rgba(${c[0] * depthFade + 36 * (1 - depthFade)},${c[1] * depthFade + 112 * (1 - depthFade)},${c[2] * depthFade + 170 * (1 - depthFade)},.95)`;
     // the body
     bg.beginPath(); bg.moveTo(left[0][0] + L * .012, 0);
     for (const q of left) bg.lineTo(q[0], q[1]);
@@ -244,7 +246,7 @@
     // the water's own colour: lighter near the far side, deep near us
     base = new Uint8ClampedArray(w * h * 3);
     for (let y = 0; y < h; y++) {
-      const t = y / h, r0 = 18 - 12 * t, g0 = 74 - 46 * t, b0 = 112 - 62 * t;
+      const t = y / h, r0 = 44 - 22 * t, g0 = 150 - 62 * t, b0 = 214 - 72 * t;   // bright: sky-blue far, deeper near us
       for (let x = 0; x < w; x++) { const i = (y * w + x) * 3, v = 1 - .12 * Math.abs(x / w - .6); base[i] = r0 * v; base[i + 1] = g0 * v; base[i + 2] = b0 * v; }
     }
     fish = makeFish();
@@ -343,9 +345,10 @@
   size();
   addEventListener('resize', () => { clearTimeout(size.t); size.t = setTimeout(size, 150); });
   paintBg(performance.now());
-  if (still) { render(); return; }
+  if (still) { render(); if (!nth) window.__heroWater = { fish: () => fish, cell: () => CELL }; return; }
   for (let i = 0; i < 3; i++) splash(Math.random() * w, Math.random() * h, 400, 3);
   requestAnimationFrame(frame);
 
-  window.__heroWater = { fish: () => fish, cell: () => CELL };   // for the site's checks
+  if (!nth) window.__heroWater = { fish: () => fish, cell: () => CELL };   // for the site's checks
+  }
 })();

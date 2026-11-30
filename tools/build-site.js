@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261130h';                      // cache-busting for site.css
+const V = '20261130i';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -51,8 +51,8 @@ function frame(lang, page, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${t.desc}">
-<meta name="theme-color" content="#eff2f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1424" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eaf4fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071a2c" media="(prefers-color-scheme: dark)">
 ${P.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${ORIGIN}${url(lang, page)}">
 <link rel="alternate" hreflang="uk" href="${ORIGIN}${url('uk', page)}">
 <link rel="alternate" hreflang="en" href="${ORIGIN}${url('en', page)}">
@@ -79,13 +79,15 @@ ${body.trim()}
   <p>${t.write}: <a href="mailto:${EMAIL}">${EMAIL}</a></p>
   <p>${t.copy}</p>
 </div></footer>
+<script>(function () { var t = document.querySelector('.top'); if (!t) return;   // 30.11 (E): the bar turns solid once the page is scrolled
+  function f() { t.classList.toggle('is-solid', scrollY > 8); } f(); addEventListener('scroll', f, { passive: true }); })();</script>
 <script>(function () { var b = document.querySelector('.top__burger'), m = document.getElementById('topMenu'); if (!b || !m) return;   // phones: the menu under the burger
   function set(on) { m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); document.documentElement.classList.toggle('is-menu', on); }
   b.addEventListener('click', function () { set(m.hidden); });
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-${body.includes('class="hero"') ? `<script src="/assets/hero-water.js?v=${V}" defer></script>
+${body.includes('data-water') ? `<script src="/assets/hero-water.js?v=${V}" defer></script>
 ` : ''}<script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>

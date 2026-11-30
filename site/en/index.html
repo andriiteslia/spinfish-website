@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spin Fish — spinning fishing game</title>
 <meta name="description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.">
-<meta name="theme-color" content="#eff2f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1424" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eaf4fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071a2c" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://spinfish.app/en/">
 <link rel="alternate" hreflang="uk" href="https://spinfish.app/">
 <link rel="alternate" hreflang="en" href="https://spinfish.app/en/">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261130h">
+<link rel="stylesheet" href="/assets/site.css?v=20261130i">
 <meta property="og:title" content="Spin Fish — spinning fishing game">
 <meta property="og:description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes-en.webp">
@@ -26,25 +26,30 @@
   <div class="top__menu" id="topMenu" hidden><nav aria-label="Menu"><a href="/en/#about">About the game</a><a href="/en/#screens">How it looks</a><a href="/en/support/">Support</a><p>Documents</p><a href="/en/privacy/">Privacy Policy</a><a href="/en/terms/">Terms of Use</a><a href="/en/delete-account/">Delete your account</a></nav></div>
 </div></header>
 <main id="main">
-<section class="hero">
-  <div class="wrap">
-    <div>
-      <p class="hero__eyebrow">A game for iPhone and Android</p>
-      <h1>Spinning fishing in your pocket</h1>
-      <p>Swipe to cast, work the lure, strike and play the fish. Ten Ukrainian waters, from a village pond to the Danube and the Black Sea, and 33 more across Europe, from Belgium to Norway’s Lofoten. In English and Ukrainian.</p>
-      <div class="stores" aria-label="Where to download">
-        <span class="store"><small>Coming soon to the</small><b>App Store</b></span>
-        <span class="store"><small>Coming soon to</small><b>Google Play</b></span>
+<section class="hero" data-water>
+  <div class="wrap hero__in">
+    <p class="hero__pill">Coming soon to the App Store and Google Play</p>
+    <h1>Catch a pike right on your phone</h1>
+    <p class="hero__lead">Swipe to cast, work the lure, strike and play the fish. Ten Ukrainian waters and 33 more across Europe, from a village pond to Norway’s Lofoten. In English and Ukrainian.</p>
+    <div class="stores" aria-label="Where to download">
+        <a class="store is-gold" href="/en/" data-store="ios"><small>Coming soon to the</small><b>App Store</b></a>
+        <a class="store" href="/en/" data-store="android"><small>Coming soon to</small><b>Google Play</b></a>
       </div>
-    </div>
-    <div class="hero__dev"><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/hero-pike-en.webp" alt="A pike just caught on the Dnipro: 62 cm, 3.17 kg" width="600" height="1298"></div></div></div>
+  </div>
+  <div class="hero__fan">
+    <span class="hero__st is-a" aria-hidden="true">Pike 3.17 kg</span>
+    <span class="hero__st is-b" aria-hidden="true">+45 XP</span>
+    <div class="hero__dev is-l"><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/ft-lakes-en.webp" alt="" width="560" height="1212"></div></div></div>
+    <div class="hero__dev is-c"><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/hero-pike-en.webp" alt="A pike just caught on the Dnipro: 62 cm, 3.17 kg" width="600" height="1298"></div></div></div>
+    <div class="hero__dev is-r"><div class="ft__phone"><div class="ft__screen"><img class="is-on" src="/assets/ft-fight-en.webp" alt="" width="560" height="1212"></div></div></div>
   </div>
 </section>
+<div class="wrap"><ul class="nums" aria-label="The game in numbers"><li><b>43</b> waters</li><li><b>34</b> fish species</li><li><b>11</b> European countries</li><li><b>20</b> lures</li></ul></div>
 
 <section class="section" id="about">
   <div class="wrap">
-    <h2>Fish anytime, anywhere</h2>
-    <div class="ft" id="ft1">
+    <h2 class="sec-h">What’s waiting for you</h2>
+    <div class="ft is-blue" id="ft1">
       <div class="ft__txt">
         <p class="ft__eb">On the water</p>
         <h3 class="ft__title">How you fish</h3>
@@ -60,7 +65,7 @@
         <img src="/assets/ft-night-en.webp" alt="Night on the water: the game clock and the weather" width="560" height="1212" loading="lazy" aria-hidden="true">
       </div></div></div>
     </div>
-    <div class="ft is-rev" id="ft2">
+    <div class="ft is-rev is-green" id="ft2">
       <div class="ft__txt">
         <p class="ft__eb">Waters</p>
         <h3 class="ft__title">Where to go</h3>
@@ -76,7 +81,7 @@
         <img src="/assets/ft-level-en.webp" alt="My level: level 30, the Angler rank" width="560" height="1212" loading="lazy" aria-hidden="true">
       </div></div></div>
     </div>
-    <div class="ft" id="ft3">
+    <div class="ft is-orange" id="ft3">
       <div class="ft__txt">
         <p class="ft__eb">Tackle</p>
         <h3 class="ft__title">What you fish with</h3>
@@ -92,7 +97,7 @@
         <img src="/assets/ft-kits-en.webp" alt="My kits: the rod, reel and line and their condition" width="560" height="1212" loading="lazy" aria-hidden="true">
       </div></div></div>
     </div>
-    <div class="ft is-rev" id="ft4">
+    <div class="ft is-rev is-violet" id="ft4">
       <div class="ft__txt">
         <p class="ft__eb">Together</p>
         <h3 class="ft__title">With friends</h3>
@@ -113,7 +118,7 @@
 
 <section class="section" id="screens">
   <div class="wrap">
-    <h2>How it looks</h2>
+    <h2 class="sec-h">How it looks</h2>
     <div class="shots">
       <figure><img src="/assets/shot-lakes-en.webp" alt="Choosing a water: the Dnipro with its weather" width="390" height="844" loading="lazy"><figcaption>Where to today?</figcaption></figure>
       <figure><img src="/assets/shot-cast-en.webp" alt="Casting on Fegen in Sweden, morning mist" width="390" height="844" loading="lazy"><figcaption>Swipe to cast</figcaption></figure>
@@ -135,6 +140,16 @@
       <p>Write to <a href="mailto:support@spinfish.app">support@spinfish.app</a> or use the <a href="/en/support/">support form</a>. We read every message.</p>
     </div>
     </div>
+  </div>
+</section>
+<section class="cta" data-water>
+  <div class="wrap">
+    <h2>Coming soon to the stores</h2>
+    <p>The game is in closed testing. As soon as it’s out, the App Store and Google Play links will be here.</p>
+    <div class="stores" aria-label="Where to download">
+        <a class="store is-gold" href="/en/" data-store="ios"><small>Coming soon to the</small><b>App Store</b></a>
+        <a class="store" href="/en/" data-store="android"><small>Coming soon to</small><b>Google Play</b></a>
+      </div>
   </div>
 </section>
 <script>
@@ -169,13 +184,15 @@
   <p>Write to us: <a href="mailto:support@spinfish.app">support@spinfish.app</a></p>
   <p>© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine</p>
 </div></footer>
+<script>(function () { var t = document.querySelector('.top'); if (!t) return;   // 30.11 (E): the bar turns solid once the page is scrolled
+  function f() { t.classList.toggle('is-solid', scrollY > 8); } f(); addEventListener('scroll', f, { passive: true }); })();</script>
 <script>(function () { var b = document.querySelector('.top__burger'), m = document.getElementById('topMenu'); if (!b || !m) return;   // phones: the menu under the burger
   function set(on) { m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); document.documentElement.classList.toggle('is-menu', on); }
   b.addEventListener('click', function () { set(m.hidden); });
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261130h" defer></script>
+<script src="/assets/hero-water.js?v=20261130i" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>
