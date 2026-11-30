@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261201c';                      // cache-busting for site.css
+const V = '20261201d';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -29,9 +29,9 @@ const NAV = ['support', 'privacy', 'terms', 'delete'];   // the footer: all four
 const MORE = ['privacy', 'terms', 'delete'];             // the header: «Підтримка» + these three under «Додатково»
 const T = {
   uk: { desc: 'Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.',
-    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Пишіть нам', skip: 'До змісту' },
+    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Пишіть нам', skip: 'До змісту', soon: 'Скоро в', soonIos: 'Скоро в' },
   en: { desc: 'Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.',
-    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content' },
+    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content', soon: 'Coming soon to', soonIos: 'Coming soon to the' },
 };
 const url = (lang, p) => `/${lang === 'en' ? 'en/' : ''}${PAGES[p].path}`;
 
@@ -44,6 +44,8 @@ function frame(lang, page, body) {
   const anchor = (id) => `<a href="${url(lang, 'home')}#${id}">${t[id]}</a>`;   // the home page's sections
   const nav = anchor('about') + anchor('screens') + link('support') + `<details class="more"><summary${inMore ? ' aria-current="true"' : ''}>${t.more}<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="more__menu">${MORE.map(link).join('')}</div></details>`;
   const title = isHome ? P[lang] : `${P[lang]} — Spin Fish`;
+  // 1.12: the phone menu — the store buttons, one under the other (like the home page's: until the real links — to the home page)
+  const stores = `<div class="top__menu-stores"><a class="store is-gold" href="${url(lang, 'home')}" data-store="ios"><small>${t.soonIos}</small><b>App Store</b></a><a class="store" href="${url(lang, 'home')}" data-store="android"><small>${t.soon}</small><b>Google Play</b></a></div>`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -70,7 +72,7 @@ ${P.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonic
 <header class="top"><div class="wrap">
   <a class="top__logo" href="${url(lang, 'home')}" aria-label="Spin Fish — ${t.home}"><img src="/assets/logo.webp" alt="Spin Fish" width="72" height="40"></a>
   <nav class="top__nav" aria-label="${t.home}"><span class="top__links">${nav}</span><span class="lang"><a href="${url('uk', page)}" hreflang="uk" lang="uk"${lang === 'uk' ? ' aria-current="true"' : ''}>УКР</a><a href="${url('en', page)}" hreflang="en" lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>ENG</a></span><button class="top__burger" type="button" aria-expanded="false" aria-controls="topMenu" aria-label="${t.menu}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg></button></nav>
-  <div class="top__menu" id="topMenu" hidden><nav aria-label="${t.menu}">${anchor('about')}${anchor('screens')}${link('support')}<p>${t.docs}</p>${MORE.map(link).join('')}</nav></div>
+  <div class="top__menu" id="topMenu" hidden><nav aria-label="${t.menu}"><div class="top__menu-main">${anchor('about')}${anchor('screens')}${link('support')}</div>${stores}<div class="top__menu-docs" aria-label="${t.docs}">${MORE.map(link).join('')}</div></nav></div>
 </div></header>
 <main id="main">
 ${body.trim()}

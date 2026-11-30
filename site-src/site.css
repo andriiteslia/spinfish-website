@@ -93,14 +93,20 @@ img { max-width: 100%; height: auto; display: block; }
   .top__burger[aria-expanded="true"] .b1 { transform: translateY(5px) rotate(45deg); }
   .top__burger[aria-expanded="true"] .b2 { opacity: 0; }
   .top__burger[aria-expanded="true"] .b3 { transform: translateY(-5px) rotate(-45deg); }
-  .top__menu:not([hidden]) { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--card); border-bottom: 1px solid var(--line);
-    box-shadow: 0 16px 32px rgba(11, 37, 64, .16); max-height: calc(100vh - var(--top)); overflow-y: auto; }
-  .top__menu nav { display: flex; flex-direction: column; padding: 8px var(--gutter) 16px; }
-  .top__menu a { padding: 14px 0; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
-  .top__menu a[aria-current="true"] { color: var(--blue); }
-  .top__menu p { margin: 20px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
-  .top__menu p ~ a { font-size: 15px; font-weight: 500; padding: 12px 0; }
-  .top__menu a:last-child { border-bottom: 0; }
+  /* 1.12 (variant A): the menu — the whole screen under the bar, white; big links, the store buttons one under the other, the documents small at the bottom */
+  .top__menu:not([hidden]) { display: flex; position: fixed; left: 0; right: 0; top: var(--top); bottom: 0; background: var(--card); overflow-y: auto; overscroll-behavior: contain; }
+  .top__menu nav { flex: 1; display: flex; flex-direction: column; padding: 24px var(--gutter) calc(24px + env(safe-area-inset-bottom)); }
+  .top__menu-main a { display: block; padding: 10px 0; font-size: 22px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+  .top__menu-main a[aria-current="true"] { color: var(--blue-ink); }
+  .top__menu-stores { display: grid; gap: 12px; margin-top: 28px; max-width: 320px; }
+  .top__menu-stores .store { min-height: 56px; }
+  .top__menu-docs { margin-top: auto; padding-top: 32px; display: flex; flex-direction: column; }
+  .top__menu-docs a { padding: 8px 0; font-size: 15px; font-weight: 500; color: var(--sub); text-decoration: none; }
+  .top__menu-docs a[aria-current="true"] { color: var(--ink); }
+  .is-menu, .is-menu body { overflow: hidden; }   /* the page under the menu does not scroll */
+  .is-menu .top { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }   /* a blur on the bar would make it the box of the fixed menu */
+  .top__menu-stores .store { align-items: center; text-align: center; }
+  @media (prefers-color-scheme: dark) { .top__menu-stores .store:not(.is-gold) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 5px 0 rgba(0, 0, 0, .35); } }
 }
 
 /* hero (home) — 30.11 (E): bright living water (hero-water.js), the title in the middle, three phones fanned out, stickers */
@@ -246,6 +252,9 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 .form input, .form select, .form textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
   color: var(--ink); font: 400 15px/1.4 'Fixel Display', system-ui, sans-serif; }
 .form textarea { min-height: 150px; resize: vertical; }
+/* 1.12: the select's arrow — Lucide chevron-down (the browser's own sat off-centre) */
+.form select { -webkit-appearance: none; appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234f6479' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 20px 20px; }
+@media (prefers-color-scheme: dark) { .form select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239db4c9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); } }
 .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent); }
 .form .hp { position: absolute; left: -9999px; }
 .form small { color: var(--sub); font-weight: 400; }
