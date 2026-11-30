@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261201b';                      // cache-busting for site.css
+const V = '20261201c';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -29,9 +29,9 @@ const NAV = ['support', 'privacy', 'terms', 'delete'];   // the footer: all four
 const MORE = ['privacy', 'terms', 'delete'];             // the header: «Підтримка» + these three under «Додатково»
 const T = {
   uk: { desc: 'Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.',
-    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Івано-Франківськ, Україна', write: 'Пишіть нам', skip: 'До змісту', photos: 'Фото водойм — <a href="https://www.pexels.com/uk-ua/license/">Pexels</a>' },
+    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Івано-Франківськ, Україна', write: 'Пишіть нам', skip: 'До змісту' },
   en: { desc: 'Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.',
-    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content', photos: 'Photos of the waters — <a href="https://www.pexels.com/license/">Pexels</a>' },
+    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content' },
 };
 const url = (lang, p) => `/${lang === 'en' ? 'en/' : ''}${PAGES[p].path}`;
 
@@ -78,7 +78,7 @@ ${body.trim()}
 <footer class="foot"><div class="wrap">
   <nav>${NAV.map((p) => `<a href="${url(lang, p)}">${PAGES[p][lang]}</a>`).join('')}</nav>
   <p>${t.write}: <a href="mailto:${EMAIL}">${EMAIL}</a></p>
-  <p>${t.copy} · ${t.photos}</p>
+  <p>${t.copy}</p>
 </div></footer>
 <script>(function () { var t = document.querySelector('.top'); if (!t) return;   // 30.11 (E): the bar turns solid once the page is scrolled
   function f() { t.classList.toggle('is-solid', scrollY > 8); } f(); addEventListener('scroll', f, { passive: true }); })();</script>
