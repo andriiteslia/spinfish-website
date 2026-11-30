@@ -100,7 +100,8 @@ img { max-width: 100%; height: auto; display: block; }
 .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(3, 12, 26, .55), rgba(3, 12, 26, .15) 70%); }
 @media (min-width: 880px) { .hero::after { background: linear-gradient(90deg, rgba(3, 12, 26, .55), rgba(3, 12, 26, .15) 60%, rgba(3, 12, 26, .05)); } }
 .hero .wrap { position: relative; z-index: 1; display: grid; gap: 40px; align-items: end; }
-@media (min-width: 880px) { .hero .wrap { grid-template-columns: 1.15fr .85fr; } .hero .wrap > div { padding-bottom: 88px; } }
+@media (min-width: 880px) { .hero .wrap { grid-template-columns: 1.15fr .85fr; align-items: stretch; }
+  .hero .wrap > div:first-child { padding-bottom: 88px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; } .hero__dev { align-self: end; } }   /* 30.11: the text in the middle of the hero's height (88 = the hero's top padding), the phone stays at the bottom */
 .hero__eyebrow { display: inline-block; margin: 0 0 16px !important; padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 6px;
   font-size: 13px !important; font-weight: 500; letter-spacing: .01em; }
 .hero h1 { margin: 0 0 14px; font-size: clamp(32px, 5.4vw, 52px); line-height: 1.06; font-weight: 700; letter-spacing: -.025em; max-width: 620px; }
