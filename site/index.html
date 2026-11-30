@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261201e">
+<link rel="stylesheet" href="/assets/site.css?v=20261201f">
 <meta property="og:title" content="Spin Fish — спінінгова риболовля">
 <meta property="og:description" content="Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes.webp">
@@ -144,6 +144,12 @@
     </div>
   </div>
 </section>
+<section class="section partners" aria-labelledby="partnersT">
+  <div class="wrap">
+    <p class="partners__k" id="partnersT">Приманки в грі — від наших партнерів</p>
+    <ul class="partners__row"><li><img src="/assets/partners/m5-craft.svg" alt="M5 Craft" width="64" height="47" loading="lazy"></li><li><picture><source srcset="/assets/partners/upstream-dark.svg" media="(prefers-color-scheme: dark)"><img src="/assets/partners/upstream.svg" alt="Upstream" width="146" height="36" loading="lazy"></picture></li><li><img src="/assets/partners/ibis.svg" alt="Ibis" width="122" height="42" loading="lazy"></li><li><picture><source srcset="/assets/partners/select-dark.svg" media="(prefers-color-scheme: dark)"><img src="/assets/partners/select.svg" alt="Select" width="193" height="33" loading="lazy"></picture></li></ul>
+  </div>
+</section>
 <section class="cta" data-water>
   <div class="wrap">
     <h2>Скоро в сторах</h2>
@@ -218,7 +224,7 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261201e" defer></script>
+<script src="/assets/hero-water.js?v=20261201f" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>
