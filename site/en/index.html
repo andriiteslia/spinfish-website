@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261123a">
+<link rel="stylesheet" href="/assets/site.css?v=20261130a">
 <meta property="og:title" content="Spin Fish — spinning fishing game">
 <meta property="og:description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on Ukrainian waters.">
 <meta property="og:image" content="https://spinfish.app/assets/shot-lakes-4.webp">
@@ -43,17 +43,69 @@
 <section class="section" id="about">
   <div class="wrap">
     <h2>Fish anytime, anywhere</h2>
-    <div class="grid">
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-cast.webp" alt="A cast: the wind and the swipe hint" width="800" height="750" loading="lazy"><h3>Cast and retrieve</h3><p>Swipe up to cast. Near or far, onto the shallows or over a deep hole — it decides who bites. The reel lever works the lure slowly, fast or in jerks.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-fight.webp" alt="Fighting a fish: the bent rod and the tension bar" width="800" height="750" loading="lazy"><h3>Fight the fish</h3><p>The strike, line tension, the drag. A big zander pulls down, a pike dashes sideways and can bite through the fluoro leader, and a big fish at the shore still has to go into the landing net.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-lakes.webp" alt="Choosing a water: the Dnipro, its weather and fish" width="800" height="750" loading="lazy"><h3>10 Ukrainian waters, 21 species</h3><p>Prylbychi, Berezivka, the Dniester, the Dnipro, Chornyi Omut, Basivka, the Desna, the Carpathians, the Danube and the Black Sea. Perch, pike, zander, catfish, asp, trout, burbot, eel and many more.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-europe.webp" alt="The map: where to fly — Norway, Sweden, Poland, Ukraine" width="800" height="750" loading="lazy"><h3>Europe: 11 countries, 33 waters</h3><p>From level 10 you can fly abroad for Scales — a ticket to a country or a FlyPass for 5 flights. Belgium, Poland, Sweden, the Netherlands, Germany, Finland, Britain, Italy, France, Spain and Norway open as you level up. 13 new species — from salmon and cod to tuna, a sea kit and giant catfish.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-night.webp" alt="Night on the water: the game clock and the weather" width="800" height="750" loading="lazy"><h3>Dawn, night and weather</h3><p>A day in the game lasts an hour. Fish bite better at dawn, when predators smash bait fish on the surface — cast into the boil. Catfish and zander come out at night — light up the water with your torch. Rain, wind and pressure change the bite, and a strong wind affects how accurately you cast.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-lures.webp" alt="A lure’s colours in the box" width="800" height="750" loading="lazy"><h3>Lures and tackle</h3><p>20 lures in different sizes and jig weights, each in its own colours, plus rods, reels, braids and monofilament. Every piece affects the result: the distance, the bites, which fish and how big. Even the colour: one for the rain, another for the night. Tackle wears out and needs repairs, and an overloaded rod can break.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-level.webp" alt="My level: level 30, the Angler rank" width="800" height="750" loading="lazy"><h3>Levels, tasks and karma</h3><p>100 levels and 10 ranks, new waters at the right level — or earlier, with a day ticket or early access. Daily tasks in every country, a fishing-day streak and the fish of the day. Release small fish and Red Book species — and the water pays you back with trophies.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-board.webp" alt="The «Today» board: the biggest fish of the day" width="800" height="750" loading="lazy"><h3>Friends and leaderboards</h3><p>Add friends and see which of them are on the water now. Invite a friend with a link — when your friend reaches level 5, you both get Scales and lures. Leaderboards for the day, the week and all time — for everyone or just your crew. And on every water — records waiting to be beaten.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-battle.webp" alt="A battle won on the Danube: 5.420 kg against 4.100 kg" width="800" height="750" loading="lazy"><h3>Battles with friends</h3><p>Challenge a friend: one Ukrainian water, 5, 10 or 15 minutes, your own tackle and lures — who catches more. Separately, whenever it suits you, or at the same time — right now, watching each other’s catch. The winner takes the Scales on the line.</p></div>
-      <div class="card has-pic"><img class="card__pic" src="/assets/card-fest.webp" alt="Daily competition: the PERCH MASTER banner and my rounds" width="800" height="750" loading="lazy"><h3>Daily competition</h3><p>Every day — a competition in Ukraine and in three more European countries, for everyone from level 5: a water, a format and an entry fee in Scales. Sign up until 22:30 and play the rounds whenever it suits you, 9:00 to 23:00, with the same clock and weather for all and your own tackle. Your place in each round gives points, and the top three share the pot and get lures and experience. Your history keeps all your places and prizes.</p></div>
+    <div class="ft" id="ft1">
+      <div class="ft__txt">
+        <p class="ft__eb">On the water</p>
+        <h3 class="ft__title">How you fish</h3>
+        <ol class="ft__list">
+        <li class="ft__it is-on"><button class="ft__btn" type="button" aria-expanded="true">Cast and retrieve</button><p>Swipe up to cast. Near or far, onto the shallows or over a deep hole — it decides who bites. The reel lever works the lure slowly, fast or in jerks.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Fight the fish</button><p>The strike, line tension, the drag. A big zander pulls down, a pike dashes sideways and can bite through the fluoro leader, and a big fish at the shore still has to go into the landing net.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Dawn, night and weather</button><p>A day in the game lasts an hour. Fish bite better at dawn, when predators smash bait fish on the surface — cast into the boil. Catfish and zander come out at night — light up the water with your torch. Rain, wind and pressure change the bite, and a strong wind affects how accurately you cast.</p><i class="ft__bar"><b></b></i></li>
+        </ol>
+      </div>
+      <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
+        <img class="is-on" src="/assets/ft-cast.webp" alt="A cast: the wind and the swipe hint" width="560" height="1212">
+        <img src="/assets/ft-fight.webp" alt="Fighting a fish: the bent rod and the tension bar" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <img src="/assets/ft-night.webp" alt="Night on the water: the game clock and the weather" width="560" height="1212" loading="lazy" aria-hidden="true">
+      </div></div></div>
+    </div>
+    <div class="ft is-rev" id="ft2">
+      <div class="ft__txt">
+        <p class="ft__eb">Waters</p>
+        <h3 class="ft__title">Where to go</h3>
+        <ol class="ft__list">
+        <li class="ft__it is-on"><button class="ft__btn" type="button" aria-expanded="true">10 Ukrainian waters, 21 species</button><p>Prylbychi, Berezivka, the Dniester, the Dnipro, Chornyi Omut, Basivka, the Desna, the Carpathians, the Danube and the Black Sea. Perch, pike, zander, catfish, asp, trout, burbot, eel and many more.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Europe: 11 countries, 33 waters</button><p>From level 10 you can fly abroad for Scales — a ticket to a country or a FlyPass for 5 flights. Belgium, Poland, Sweden, the Netherlands, Germany, Finland, Britain, Italy, France, Spain and Norway open as you level up. 13 new species — from salmon and cod to tuna, a sea kit and giant catfish.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Levels, tasks and karma</button><p>100 levels and 10 ranks, new waters at the right level — or earlier, with a day ticket or early access. Daily tasks in every country, a fishing-day streak and the fish of the day. Release small fish and Red Book species — and the water pays you back with trophies.</p><i class="ft__bar"><b></b></i></li>
+        </ol>
+      </div>
+      <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
+        <img class="is-on" src="/assets/ft-lakes.webp" alt="Choosing a water: the Dnipro, its weather and fish" width="560" height="1212" loading="lazy">
+        <img src="/assets/ft-europe.webp" alt="The map: where to fly — Norway, Sweden, Poland, Ukraine" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <img src="/assets/ft-level.webp" alt="My level: level 30, the Angler rank" width="560" height="1212" loading="lazy" aria-hidden="true">
+      </div></div></div>
+    </div>
+    <div class="ft" id="ft3">
+      <div class="ft__txt">
+        <p class="ft__eb">Tackle</p>
+        <h3 class="ft__title">What you fish with</h3>
+        <ol class="ft__list">
+        <li class="ft__it is-on"><button class="ft__btn" type="button" aria-expanded="true">Lures and colours</button><p>20 lures — soft baits, wobblers, spinners, spoons and jerkbaits — in different sizes and jig weights, each in its own colours. The colour changes the bite too: one for the rain, another for the night.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Rods, reels, lines</button><p>9 rods, 6 reels and 11 braids and monofilaments — from micro-jig to the sea. Every piece affects the result: the casting distance, the bites, which fish you can land and how big. Sea tackle — from level 10.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Kits and repairs</button><p>Put together several kits for different fishing and switch between them with one tap. Tackle wears out from fish and snags — repair or replace it, and an overloaded rod can break.</p><i class="ft__bar"><b></b></i></li>
+        </ol>
+      </div>
+      <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
+        <img class="is-on" src="/assets/ft-lures.webp" alt="My lures: a lure’s colours" width="560" height="1212" loading="lazy">
+        <img src="/assets/ft-tackle.webp" alt="The tackle shop: rods" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <img src="/assets/ft-kits.webp" alt="My kits: the rod, reel and line and their condition" width="560" height="1212" loading="lazy" aria-hidden="true">
+      </div></div></div>
+    </div>
+    <div class="ft is-rev" id="ft4">
+      <div class="ft__txt">
+        <p class="ft__eb">Together</p>
+        <h3 class="ft__title">With friends</h3>
+        <ol class="ft__list">
+        <li class="ft__it is-on"><button class="ft__btn" type="button" aria-expanded="true">Friends and leaderboards</button><p>Add friends and see which of them are on the water now. Invite a friend with a link — when your friend reaches level 5, you both get Scales and lures. Leaderboards for the day, the week and all time — for everyone or just your crew. And on every water — records waiting to be beaten.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Battles with friends</button><p>Challenge a friend: one Ukrainian water, 5, 10 or 15 minutes, your own tackle and lures — who catches more. Separately, whenever it suits you, or at the same time — right now, watching each other’s catch. The winner takes the Scales on the line.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Daily competition</button><p>Every day — a competition in Ukraine and in three more European countries, for everyone from level 5: a water, a format and an entry fee in Scales. Sign up until 22:30 and play the rounds whenever it suits you, 9:00 to 23:00, with the same clock and weather for all and your own tackle. Your place in each round gives points, and the top three share the pot and get lures and experience. Your history keeps all your places and prizes.</p><i class="ft__bar"><b></b></i></li>
+        </ol>
+      </div>
+      <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
+        <img class="is-on" src="/assets/ft-board.webp" alt="The «Today» board: the biggest fish of the day" width="560" height="1212" loading="lazy">
+        <img src="/assets/ft-battle.webp" alt="A battle won on the Danube: 5.420 kg against 4.100 kg" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <img src="/assets/ft-fest.webp" alt="Daily competition: the PERCH MASTER banner and my rounds" width="560" height="1212" loading="lazy" aria-hidden="true">
+      </div></div></div>
     </div>
   </div>
 </section>
@@ -84,6 +136,32 @@
     </div>
   </div>
 </section>
+<script>
+  // the features: each block shows its items in turn, 15 s each, while it is on the screen; a tap shows an item at once
+  (function () {
+    var STEP = 15000, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    [].forEach.call(document.querySelectorAll('.ft'), function (ft) {
+      var its = ft.querySelectorAll('.ft__it'), pics = ft.querySelectorAll('.ft__screen img'), on = 0, timer = 0, seen = false;
+      function show(i) {
+        on = (i + its.length) % its.length;
+        [].forEach.call(its, function (it, k) { it.classList.toggle('is-on', k === on); it.querySelector('.ft__btn').setAttribute('aria-expanded', k === on ? 'true' : 'false'); });
+        [].forEach.call(pics, function (p, k) { p.classList.toggle('is-on', k === on); p.setAttribute('aria-hidden', k === on ? 'false' : 'true'); });
+        ft.classList.remove('is-run'); void ft.offsetWidth;   // restarts the bar
+        run();
+      }
+      function run() {
+        clearTimeout(timer);
+        if (still || !seen) return;
+        ft.classList.add('is-run');
+        timer = setTimeout(function () { show(on + 1); }, STEP);
+      }
+      [].forEach.call(its, function (it, k) { it.querySelector('.ft__btn').addEventListener('click', function () { show(k); }); });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) show(on); else { clearTimeout(timer); ft.classList.remove('is-run'); } }, { threshold: 0.4 }).observe(ft);
+      } else { seen = true; run(); }
+    });
+  })();
+</script>
 </main>
 <footer class="foot"><div class="wrap">
   <nav><a href="/en/support/">Support</a><a href="/en/privacy/">Privacy Policy</a><a href="/en/terms/">Terms of Use</a><a href="/en/delete-account/">Delete your account</a></nav>
