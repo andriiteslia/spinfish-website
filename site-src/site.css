@@ -101,8 +101,8 @@ img { max-width: 100%; height: auto; display: block; }
   background: #000; border: 1px solid rgba(255, 255, 255, .28); color: #fff; line-height: 1.15; }
 .store small { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, .7); }
 .store b { font-size: 16px; font-weight: 600; }
-.hero__phone { justify-self: center; width: min(66vw, 300px); margin-bottom: -2px; border-radius: 34px 34px 0 0; border: 5px solid rgba(255, 255, 255, .92);
-  border-bottom: 0; aspect-ratio: 390 / 700; object-fit: cover; object-position: top; background: #fff; }
+.hero__dev { justify-self: center; width: min(66vw, 300px); aspect-ratio: 300 / 540; overflow: hidden; margin-bottom: -1px; }   /* 30.11: the phone of the features (superellipse), its top part */
+.hero__dev .ft__phone { width: 100%; }
 
 /* sections */
 main { padding-bottom: 24px; }
