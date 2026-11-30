@@ -94,8 +94,8 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* hero (home) */
 .hero { position: relative; padding: 72px 0 0; color: #fff; overflow: hidden;
-  background: #0f2a4a url('/assets/hero-river-tall.webp') center 30% / cover no-repeat; }
-@media (min-width: 720px) { .hero { background-image: url('/assets/hero-river-wide.webp'); padding-top: 88px; } }
+  background: #0f2a4a url('/assets/hero-lake-tall.webp') center 30% / cover no-repeat; }
+@media (min-width: 720px) { .hero { background-image: url('/assets/hero-lake-wide.webp'); padding-top: 88px; } }
 .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 20, 40, .62), rgba(6, 20, 40, .35) 55%, rgba(6, 20, 40, .7)); }
 .hero .wrap { position: relative; z-index: 1; display: grid; gap: 40px; align-items: end; }
 @media (min-width: 880px) { .hero .wrap { grid-template-columns: 1.15fr .85fr; } .hero .wrap > div { padding-bottom: 88px; } }
