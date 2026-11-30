@@ -35,7 +35,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--top) + 12px); scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
-  margin: 0; background: var(--bg); color: var(--ink);
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;   /* the footer at the bottom of a short page */ background: var(--bg); color: var(--ink);
   font: 400 15px/1.6 'Fixel Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -172,7 +172,7 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 760px) { .nums { gap: 8px; } .nums li { padding: 9px 14px; font-size: 14px; } }
 
 /* sections */
-main { padding-bottom: 0; }
+main { padding-bottom: 0; flex: 1 0 auto; }
 .section { padding: 64px 0 0; }
 .section h2 { margin: 0 0 24px; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
 .section h2.sec-h { margin: 24px 0 36px; text-align: center; font-size: clamp(32px, 4.6vw, 48px); line-height: 1.05; }
@@ -271,14 +271,14 @@ main { padding-bottom: 0; }
 .inv__code button { height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--pill); color: var(--pill-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .inv__note { margin: 0 0 28px; color: var(--sub); font-size: 13px; }
 .inv__stores { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-.inv__stores .btn { min-width: 180px; min-height: 48px; font-size: 16px; }
-.inv__stores .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.inv__stores .store[aria-disabled="true"] { pointer-events: none; }   /* 30.11: the home page's store buttons; until the links exist — «Скоро в», not clickable */
 .inv__steps { margin: 36px auto 0; max-width: 520px; padding: 0; list-style: none; text-align: left; display: grid; gap: 12px; }
 .inv__steps li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.45; }
 .inv__steps li > span { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
 .inv__none { display: none; }
 .inv.is-none .inv__code, .inv.is-none .inv__note { display: none; }
-.inv.is-none .inv__none { display: block; }
+.inv.is-none .inv__none { display: block; margin-top: 12px; }
+.inv.is-none .inv__stores { margin-top: 28px; }
 
 /* 30.11: the home page's features — four blocks; each shows its three items in turn (9 s each, a bar shows the time left),
    a tap on an item shows it at once. 30.11 (E): each block — a coloured card (blue, green, orange, violet), white text, the phone at the bottom edge */
