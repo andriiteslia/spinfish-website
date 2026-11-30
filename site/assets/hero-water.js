@@ -30,7 +30,13 @@
       tile[y * TS + x] = e * e;
     }
   })();
-  const tl = (x, y) => tile[(((y | 0) % TS + TS) % TS) * TS + (((x | 0) % TS + TS) % TS)];
+  // smooth (bilinear) sampling: a light that drifts by a fraction of a cell does not jump — no flicker
+  const tl = (x, y) => {
+    const fx = Math.floor(x), fy = Math.floor(y), ax = x - fx, ay = y - fy;
+    const x0 = ((fx % TS) + TS) % TS, y0 = ((fy % TS) + TS) % TS, x1 = (x0 + 1) % TS, y1 = (y0 + 1) % TS;
+    const a = tile[y0 * TS + x0], b = tile[y0 * TS + x1], c = tile[y1 * TS + x0], d = tile[y1 * TS + x1];
+    return (a + (b - a) * ax) * (1 - ay) + (c + (d - c) * ax) * ay;
+  };
 
   // ---- the fish ----
   // half-width of the body (× length) from the snout (0) to the tail root (1), seen from above
@@ -250,8 +256,8 @@
     for (let y = 0; y < h; y++) {
       const fade = 1 - .55 * (y / h);
       for (let x = 0; x < w; x++) {
-        const a = tl(x * q * .9 + t * 2.2, y * q * .9 + t * .9), b = tl(x * q * 1.15 - t * 1.7 + 37, y * q * 1.15 + t * 1.3 + 11);
-        const c = (Math.min(a, b) * 30 + (a + b) * 3) * fade;
+        const a = tl(x * q * .9 + t * 1.1, y * q * .9 + t * .45), b = tl(x * q * 1.15 - t * .85 + 37, y * q * 1.15 + t * .65 + 11);
+        const c = (Math.min(a, b) * 22 + (a + b) * 2) * fade;
         const i = y * w + x, j = i * 3, o = i * 4;
         d[o] = base[j] + c * .75; d[o + 1] = base[j + 1] + c * .95; d[o + 2] = base[j + 2] + c * .9; d[o + 3] = 255;
       }
@@ -285,10 +291,17 @@
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = y * w + x;
       const dx = x > 0 && x < w - 1 ? cur[i + 1] - cur[i - 1] : 0, dy = y > 0 && y < h - 1 ? cur[i + w] - cur[i - w] : 0;
-      let sx = (x + dx * k) | 0, sy = (y + dy * k) | 0;
-      sx = sx < 0 ? 0 : sx >= w ? w - 1 : sx; sy = sy < 0 ? 0 : sy >= h ? h - 1 : sy;
-      const j = (sy * w + sx) * 4, sh = (dx - dy) * 1.2, p = i * 4;
-      o[p] = bgData[j] + sh; o[p + 1] = bgData[j + 1] + sh; o[p + 2] = bgData[j + 2] + sh * 1.1; o[p + 3] = 255;
+      // the bottom seen through the surface: sampled smoothly between cells, so a weak wave does not make pixels jump
+      let fx = x + dx * k, fy = y + dy * k;
+      fx = fx < 0 ? 0 : fx > w - 1.001 ? w - 1.001 : fx; fy = fy < 0 ? 0 : fy > h - 1.001 ? h - 1.001 : fy;
+      const x0 = fx | 0, y0 = fy | 0, ax = fx - x0, ay = fy - y0;
+      const j00 = (y0 * w + x0) * 4, j10 = j00 + 4, j01 = j00 + w * 4, j11 = j01 + 4;
+      const w00 = (1 - ax) * (1 - ay), w10 = ax * (1 - ay), w01 = (1 - ax) * ay, w11 = ax * ay;
+      const sh = (dx - dy) * .9, p = i * 4;
+      o[p] = bgData[j00] * w00 + bgData[j10] * w10 + bgData[j01] * w01 + bgData[j11] * w11 + sh;
+      o[p + 1] = bgData[j00 + 1] * w00 + bgData[j10 + 1] * w10 + bgData[j01 + 1] * w01 + bgData[j11 + 1] * w11 + sh;
+      o[p + 2] = bgData[j00 + 2] * w00 + bgData[j10 + 2] * w10 + bgData[j01 + 2] * w01 + bgData[j11 + 2] * w11 + sh * 1.1;
+      o[p + 3] = 255;
     }
     ctx.putImageData(out, 0, 0);
   }
@@ -321,7 +334,7 @@
     const dt = Math.min(50, now - last); last = now;
     if (seen && !document.hidden) {
       ptr.speed *= .92;
-      if (now > nextDrop) { splash(Math.random() * w, h * 0.15 + Math.random() * h * 0.85, 260, 2); nextDrop = now + 1200 + Math.random() * 2200; }
+      if (now > nextDrop) { splash(Math.random() * w, h * 0.15 + Math.random() * h * 0.85, 200, 2); nextDrop = now + 2500 + Math.random() * 3500; }
       for (const f of fish) think(f, now, dt);
       paintBg(now); step(); step(); render();
     }
