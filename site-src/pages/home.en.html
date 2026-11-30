@@ -33,9 +33,9 @@
         </ol>
       </div>
       <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
-        <img class="is-on" src="/assets/ft-cast-en.webp" alt="A cast: the wind and the swipe hint" width="560" height="1212">
-        <img src="/assets/ft-fight-en.webp" alt="Fighting a fish: the bent rod and the tension bar" width="560" height="1212" loading="lazy" aria-hidden="true">
-        <img src="/assets/ft-night-en.webp" alt="Night on the water: the game clock and the weather" width="560" height="1212" loading="lazy" aria-hidden="true">
+        <video class="is-on" data-src="/assets/ftv-cast-en.mp4" poster="/assets/ftv-cast-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="A cast: the wind and the swipe hint"></video>
+        <video data-src="/assets/ftv-fight-en.mp4" poster="/assets/ftv-fight-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Fighting a fish: the bent rod and the tension bar" aria-hidden="true"></video>
+        <video data-src="/assets/ftv-night-en.mp4" poster="/assets/ftv-night-en.webp" width="560" height="1212" muted loop playsinline preload="none" aria-label="Night on the water: the game clock and the weather" aria-hidden="true"></video>
       </div></div></div>
     </div>
     <div class="ft is-rev is-green" id="ft2">
@@ -130,13 +130,21 @@
   (function () {
     var STEP = 9000, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     [].forEach.call(document.querySelectorAll('.ft'), function (ft) {
-      var its = ft.querySelectorAll('.ft__it'), pics = ft.querySelectorAll('.ft__screen img'), on = 0, timer = 0, seen = false;
+      var its = ft.querySelectorAll('.ft__it'), pics = ft.querySelectorAll('.ft__screen img, .ft__screen video'), on = 0, timer = 0, seen = false;
       function show(i) {
         on = (i + its.length) % its.length;
         [].forEach.call(its, function (it, k) { it.classList.toggle('is-on', k === on); it.querySelector('.ft__btn').setAttribute('aria-expanded', k === on ? 'true' : 'false'); });
         [].forEach.call(pics, function (p, k) { p.classList.toggle('is-on', k === on); p.setAttribute('aria-hidden', k === on ? 'false' : 'true'); });
         ft.classList.remove('is-run'); void ft.offsetWidth;   // restarts the bar
-        run();
+        run(); vid();
+      }
+      // 30.11: an item with a clip — it plays from the start while its item is shown and the block is on the screen
+      function vid() {
+        [].forEach.call(pics, function (p, k) {
+          if (p.tagName !== 'VIDEO') return;
+          if (k === on && seen && !still) { if (!p.getAttribute('src')) p.src = p.dataset.src; try { p.currentTime = 0; } catch (e) {} var pr = p.play(); if (pr && pr.catch) pr.catch(function () {}); }
+          else p.pause();
+        });
       }
       function run() {
         clearTimeout(timer);
@@ -146,7 +154,7 @@
       }
       [].forEach.call(its, function (it, k) { it.querySelector('.ft__btn').addEventListener('click', function () { show(k); }); });
       if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) show(on); else { clearTimeout(timer); ft.classList.remove('is-run'); } }, { threshold: 0.4 }).observe(ft);
+        new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) show(on); else { clearTimeout(timer); ft.classList.remove('is-run'); vid(); } }, { threshold: 0.4 }).observe(ft);
       } else { seen = true; run(); }
     });
   })();
