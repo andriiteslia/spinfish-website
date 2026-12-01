@@ -44,8 +44,8 @@
   // half-width of the body (× length) from the snout (0) to the tail root (1), seen from above
   const SP = {
     pike:   { w: [.034, .05, .062, .066, .064, .058, .048, .036, .024], tail: .16, fin: .05, bars: 0, spots: true, col: [70, 92, 58], speed: .07, burst: 40, shy: 1.1, curious: .9, snap: true },   // the pike: a sharp dart away
-    zander: { w: [.012, .04, .066, .08, .08, .07, .052, .034, .02], tail: .17, fin: .055, bars: 6, col: [84, 98, 98], speed: .1, burst: 13, shy: .9, curious: .6, snap: true, kick: .6 },   // the zander: a dart like the pike's, half as strong
-    perch:  { w: [.03, .085, .125, .145, .14, .12, .085, .05, .028], tail: .2, fin: .065, bars: 5, col: [86, 100, 56], speed: .16, burst: 6, shy: 1, curious: .55 },
+    zander: { w: [.012, .04, .066, .08, .08, .07, .052, .034, .02], tail: .17, fin: .055, bars: 6, col: [84, 98, 98], fins: [120, 130, 125], speed: .1, burst: 13, shy: .9, curious: .6, snap: true, kick: .6 },   // the zander: a dart like the pike's, half as strong
+    perch:  { w: [.03, .085, .125, .145, .14, .12, .085, .05, .028], tail: .2, fin: .065, bars: 5, col: [86, 100, 56], fins: [196, 92, 46], speed: .16, burst: 6, shy: 1, curious: .55 },
   };
   function width(sp, s) {
     const a = SP[sp].w, f = s * (a.length - 1), i = Math.min(a.length - 2, f | 0), k = f - i;
@@ -71,63 +71,111 @@
     }
     return pts;
   }
-  function drawOne(f, shadow) {
-    const S = SP[f.sp], L = f.len, n = 14, p = spine(f, n), left = [], right = [];
+  // 2.12: a more lifelike fish seen from above — a smooth outline, a darker back fading to lighter flanks,
+  // see-through fins (forked tail, pectoral and pelvic fins; the perch's and the zander's dorsal fins along the back); no eyes — calm (variant A)
+  function outline(left, right, L) {
+    const pts = left.concat(right.slice().reverse());
+    bg.beginPath();
+    bg.moveTo((left[0][0] + right[0][0]) / 2 + L * .014, (left[0][1] + right[0][1]) / 2);
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      bg.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    }
+    bg.closePath();
+  }
+  function sides(f, p, n, scale) {
+    const L = f.len, left = [], right = [];
     for (let i = 0; i <= n; i++) {
       const a = p[Math.max(0, i - 1)], b = p[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
-      const nx = -dy / d, ny = dx / d, hw = width(f.sp, i / n) * L;
+      const nx = -dy / d, ny = dx / d, hw = width(f.sp, i / n) * L * scale;
       left.push([p[i][0] + nx * hw, p[i][1] + ny * hw]); right.push([p[i][0] - nx * hw, p[i][1] - ny * hw]);
     }
-    const c = S.col, depthFade = 1 - f.depth * .45;
+    return [left, right];
+  }
+  const mix = (c, k, to) => c.map((v, i) => Math.round(v * k + to[i] * (1 - k)));
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function drawOne(f, shadow) {
+    const S = SP[f.sp], L = f.len, n = 22, p = spine(f, n), [left, right] = sides(f, p, n, 1);
+    const fade = 1 - f.depth * .45, WATER = [36, 112, 170];
+    const flank = mix(S.col, fade, WATER), back = mix(S.col.map((v) => v * .72), fade, WATER), ridge = mix(S.col.map((v) => v * .5), fade, WATER);
+    const finC = mix(S.fins || S.col, fade, WATER);
     bg.save();
     bg.translate(f.x + (shadow ? 4 + f.depth * 6 : 0), f.y + (shadow ? 6 + f.depth * 9 : 0));
     bg.rotate(f.a);
-    bg.fillStyle = shadow ? `rgba(0,30,60,${.3 * depthFade})` : `rgba(${c[0] * depthFade + 36 * (1 - depthFade)},${c[1] * depthFade + 112 * (1 - depthFade)},${c[2] * depthFade + 170 * (1 - depthFade)},.95)`;
-    // the body
-    bg.beginPath(); bg.moveTo(left[0][0] + L * .012, 0);
-    for (const q of left) bg.lineTo(q[0], q[1]);
-    for (let i = right.length - 1; i >= 0; i--) bg.lineTo(right[i][0], right[i][1]);
-    bg.closePath(); bg.fill();
-    // the tail: two lobes, swinging with the end of the spine
-    const e = p[n], e2 = p[n - 1], ta = Math.atan2(e[1] - e2[1], e[0] - e2[0]), tl2 = S.tail * L;
-    bg.beginPath(); bg.moveTo(e[0], e[1]);
-    bg.lineTo(e[0] + Math.cos(ta + .5) * tl2, e[1] + Math.sin(ta + .5) * tl2);
-    bg.lineTo(e[0] + Math.cos(ta) * tl2 * .55, e[1] + Math.sin(ta) * tl2 * .55);
-    bg.lineTo(e[0] + Math.cos(ta - .5) * tl2, e[1] + Math.sin(ta - .5) * tl2);
-    bg.closePath(); bg.fill();
-    // the pectoral fins — they paddle
-    const fi = Math.round(n * .22), fl = S.fin * L, fp = Math.sin(f.ph * .7) * .25;
-    for (const side of [1, -1]) {
-      const q = side > 0 ? left[fi] : right[fi];
-      bg.beginPath(); bg.moveTo(q[0], q[1]);
-      bg.lineTo(q[0] - fl, q[1] + side * fl * (.5 + fp));
-      bg.lineTo(q[0] - fl * .6, q[1]);
-      bg.closePath(); bg.fill();
+    // the tail: two curved lobes with a fork, swinging with the end of the spine
+    const e = p[n], e2 = p[n - 2], ta = Math.atan2(e[1] - e2[1], e[0] - e2[0]), tl2 = S.tail * L, spread = .42;
+    const tip = (da, k) => [e[0] + Math.cos(ta + da) * tl2 * k, e[1] + Math.sin(ta + da) * tl2 * k];
+    const u1 = tip(spread, 1), u2 = tip(-spread, 1), fork = tip(0, .5), c1 = tip(spread * .35, .75), c2 = tip(-spread * .35, .75);
+    const tw = width(f.sp, 1) * L;
+    const tailPath = () => {
+      bg.beginPath(); bg.moveTo(right[n][0], right[n][1]);
+      bg.quadraticCurveTo(e[0] + Math.cos(ta - .9) * tw, e[1] + Math.sin(ta - .9) * tw, u2[0], u2[1]);
+      bg.quadraticCurveTo(c2[0], c2[1], fork[0], fork[1]);
+      bg.quadraticCurveTo(c1[0], c1[1], u1[0], u1[1]);
+      bg.quadraticCurveTo(e[0] + Math.cos(ta + .9) * tw, e[1] + Math.sin(ta + .9) * tw, left[n][0], left[n][1]);
+      bg.closePath();
+    };
+    // the paired fins: pectoral (behind the head) and pelvic (mid-body), rounded, they paddle
+    const fins = [[.2, S.fin * 1.7, .55 + Math.sin(f.ph * .7) * .3], [.47, S.fin * 1.15, .45 + Math.sin(f.ph * .7 + 1.2) * .2]];
+    const finPath = (s, len, open, side) => {
+      const i = Math.round(n * s), q = side > 0 ? left[i] : right[i], back2 = p[Math.min(n, i + 2)], fwd = p[Math.max(0, i - 2)];
+      const ax = back2[0] - fwd[0], ay = back2[1] - fwd[1], d = Math.hypot(ax, ay) || 1, bx = ax / d, by = ay / d, ox = -by * side, oy = bx * side;
+      const tx = q[0] + (bx * .8 + ox * open) * len, ty = q[1] + (by * .8 + oy * open) * len;
+      bg.beginPath(); bg.moveTo(q[0] - bx * len * .15, q[1] - by * len * .15);
+      bg.quadraticCurveTo(q[0] + ox * len * open * 1.1, q[1] + oy * len * open * 1.1, tx, ty);
+      bg.quadraticCurveTo(q[0] + bx * len * .7, q[1] + by * len * .7, q[0] + bx * len * .45, q[1] + by * len * .45);
+      bg.closePath();
+    };
+    if (shadow) {
+      // a soft shadow on the bottom: the same outline twice, a little apart
+      for (const [o, a] of [[0, .16], [1.2, .12]]) {
+        bg.save(); bg.translate(o, o * .6); bg.fillStyle = `rgba(0,30,60,${a * fade})`;
+        outline(left, right, L); bg.fill(); tailPath(); bg.fill();
+        for (const [s, len, open] of fins) for (const side of [1, -1]) { finPath(s, len * L, open, side); bg.fill(); }
+        bg.restore();
+      }
+      bg.restore(); return;
     }
-    if (!shadow) {
-      // the back's pattern: the perch's and the zander's dark bars, the pike's light spots
-      bg.globalAlpha = depthFade;
-      if (S.bars) {
-        // a bar is a soft band across the back, wider in the middle of the body
-        bg.fillStyle = f.sp === 'perch' ? 'rgba(14,26,12,.5)' : 'rgba(20,30,34,.32)';
-        for (let b = 0; b < S.bars; b++) {
-          const s = .22 + b * (.56 / S.bars), u = s * n, i = Math.floor(u), k2 = .45;
-          const at = (arr, v) => { const a = arr[Math.floor(v)], c2 = arr[Math.min(n, Math.floor(v) + 1)], r = v - Math.floor(v); return [a[0] + (c2[0] - a[0]) * r, a[1] + (c2[1] - a[1]) * r]; };
-          const l1 = at(left, u - k2), l2 = at(left, u + k2), r1 = at(right, u - k2), r2 = at(right, u + k2), m1 = at(p, u - k2 * .4), m2 = at(p, u + k2 * .4);
-          bg.beginPath(); bg.moveTo(l1[0], l1[1]); bg.lineTo(l2[0], l2[1]); bg.lineTo(m2[0], m2[1]); bg.lineTo(r2[0], r2[1]); bg.lineTo(r1[0], r1[1]); bg.lineTo(m1[0], m1[1]); bg.closePath(); bg.fill();
-        }
+    // fins and tail under the body, see-through
+    bg.fillStyle = rgba(finC, .6);
+    for (const [s, len, open] of fins) for (const side of [1, -1]) { finPath(s, len * L, open, side); bg.fill(); }
+    bg.fillStyle = rgba(flank, .72); tailPath(); bg.fill();
+    bg.strokeStyle = rgba(back, .35); bg.lineWidth = Math.max(.5, L * .006);
+    for (const k of [-.5, -.2, .2, .5]) { const r = tip(k * spread, .92); bg.beginPath(); bg.moveTo(e[0], e[1]); bg.lineTo(r[0], r[1]); bg.stroke(); }   // the tail's rays
+    // the body: lighter flanks, a darker back, a dark ridge — a round body seen from above
+    bg.fillStyle = rgba(mix(flank.map((v) => Math.min(255, v * 1.12)), 1, flank), .97); outline(left, right, L); bg.fill();
+    bg.save(); outline(left, right, L); bg.clip();
+    const [l2, r2] = sides(f, p, n, .66); bg.fillStyle = rgba(back, .6); outline(l2, r2, L); bg.fill();
+    const [l3, r3] = sides(f, p, n, .26); bg.fillStyle = rgba(ridge, .55); outline(l3, r3, L); bg.fill();
+    // the pattern
+    if (S.bars) {
+      bg.fillStyle = f.sp === 'perch' ? 'rgba(10,20,8,.42)' : 'rgba(16,24,28,.28)';
+      for (let b = 0; b < S.bars; b++) {
+        const s = .2 + b * (.6 / S.bars), i = Math.round(s * n), q = p[i], q2 = p[Math.min(n, i + 1)], an = Math.atan2(q2[1] - q[1], q2[0] - q[0]);
+        const hw = width(f.sp, s) * L, bw = L * (f.sp === 'perch' ? .045 : .03) * (1 - Math.abs(s - .45));
+        bg.save(); bg.translate(q[0], q[1]); bg.rotate(an);
+        bg.beginPath(); bg.ellipse(0, 0, bw, hw * 1.1, 0, 0, 6.28); bg.fill(); bg.restore();
       }
-      if (S.spots) {
-        bg.fillStyle = 'rgba(120,150,90,.35)';
-        for (let b = 0; b < 7; b++) {
-          const i = 3 + ((b * 5) % (n - 5)), side = b % 2 ? .35 : -.35, q = p[i], hw = width(f.sp, i / n) * L;
-          bg.beginPath(); bg.ellipse(q[0], q[1] + side * hw, L * .022, L * .012, 0, 0, 6.28); bg.fill();
-        }
+    }
+    if (S.spots) {
+      bg.fillStyle = rgba(mix([170, 190, 120], fade, WATER), .42);
+      for (let b = 0; b < 16; b++) {
+        const s = .14 + (b % 8) * .1, side = b < 8 ? .62 : -.62, i = Math.round(s * n), q = p[i], hw = width(f.sp, s) * L;
+        bg.beginPath(); bg.ellipse(q[0] + ((b * 7) % 3 - 1) * L * .01, q[1] + side * hw * (.75 + ((b * 5) % 3) * .1), L * .016, L * .008, 0, 0, 6.28); bg.fill();
       }
-      // the dark back line
-      bg.strokeStyle = 'rgba(0,0,0,.25)'; bg.lineWidth = Math.max(.8, L * .018);
-      bg.beginPath(); bg.moveTo(p[1][0], p[1][1]); for (let i = 2; i < n; i++) bg.lineTo(p[i][0], p[i][1]); bg.stroke();
-      bg.globalAlpha = 1;
+    }
+    // light on the flanks — the scales catch the sun
+    bg.strokeStyle = `rgba(255,255,240,${.1 * fade})`; bg.lineWidth = Math.max(.6, L * .01);
+    bg.beginPath(); for (let i = 3; i < n - 2; i++) { const q = left[i]; i === 3 ? bg.moveTo(q[0], q[1]) : bg.lineTo(q[0], q[1]); } bg.stroke();
+    bg.restore();
+    // the dorsal fin along the back (perch and zander: a spiny one, then a soft one)
+    if (S.bars) {
+      bg.strokeStyle = rgba(mix([20, 26, 22], fade, WATER), .55); bg.lineCap = 'round';
+      for (const [a, b2, wd] of [[.24, .46, .028], [.5, .7, .02]]) {
+        bg.lineWidth = Math.max(.7, L * wd); bg.beginPath();
+        for (let i = Math.round(a * n); i <= Math.round(b2 * n); i++) i === Math.round(a * n) ? bg.moveTo(p[i][0], p[i][1]) : bg.lineTo(p[i][0], p[i][1]);
+        bg.stroke();
+      }
     }
     bg.restore();
   }
