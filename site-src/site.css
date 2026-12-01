@@ -215,6 +215,15 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 .stx__fish { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 28px; border-radius: 28px; color: #fff; }
 .stx__fish img { display: block; width: 100%; height: auto; max-height: 190px; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .35)); }
 .stx__fish p { margin: 0; }
+/* 2.12: the fish floats a little and breathes (zooms in and out slowly); the mouse on the card — it comes a bit closer */
+@media (prefers-reduced-motion: no-preference) {
+  .stx__fish img { animation: stx-float 5s ease-in-out infinite; transition: scale .5s cubic-bezier(.2, .8, .2, 1); }
+  .stx__fish:hover img { scale: 1.06; }
+}
+@keyframes stx-float {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  50% { transform: translateY(-6px) rotate(-1.2deg) scale(1.04); }
+}
 .stx__k { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8cc4ff; }
 .stx__sp { margin-top: 6px !important; font-size: 34px; line-height: 1.1; font-weight: 700; }
 .stx__at { margin-top: 6px !important; font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, .85); }
