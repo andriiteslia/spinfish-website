@@ -6,6 +6,7 @@ language sql stable security definer set search_path = public as $$
     'kg',      (select coalesce(round(sum(kg)), 0) from board_tot),                         -- kilograms of fish, all players
     'n',       (select coalesce(sum(n), 0) from board_tot),                                 -- fish landed
     'water_h', (select coalesce(round(sum(water_s) / 3600.0), 0) from play_days),           -- hours on the water
+    'water_m', (select coalesce(floor(sum(water_s) / 60.0), 0) from play_days),             -- the same in minutes (the site shows «360 год 30 хв»)
     'battles', (select count(*) from battles where state = 'done'),                         -- battles played to the end
     'big',     (select jsonb_build_object('sp', l.sp, 'kg', l.kg, 'cm', l.cm, 'lake', l.lake)   -- the biggest fish (not of hidden players)
                   from board_lake l left join profiles p on p.user_id = l.user_id

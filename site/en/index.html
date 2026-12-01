@@ -14,14 +14,14 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261201i">
+<link rel="stylesheet" href="/assets/site.css?v=20261201j">
 <meta property="og:title" content="Spin Fish — spinning fishing game">
 <meta property="og:description" content="Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spin Fish">
 <meta property="og:url" content="https://spinfish.app/en/">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://spinfish.app/assets/og-en.jpg?v=20261201i">
+<meta property="og:image" content="https://spinfish.app/assets/og-en.jpg?v=20261201j">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -63,7 +63,7 @@
     <p class="stx__sub">Live from the game server</p>
     <div class="stx__grid" data-stats>
       <div class="stx__fish"><img src="/assets/fish/catfish.webp" alt="" width="516" height="165" loading="lazy"><div><p class="stx__k">The biggest fish</p><p class="stx__sp">Catfish · 26.096 kg</p><p class="stx__at">147 cm · Dnipro</p></div></div>
-      <ul class="stx__tiles"><li><b data-k="kg" data-v="21389">21,389</b><span>kg of fish</span></li><li><b data-k="n" data-v="15435">15,435</b><span>fish landed</span></li><li><b data-k="water_h" data-v="360">360</b><span>hours on the water</span></li><li><b data-k="battles" data-v="146">146</b><span>battles played</span></li></ul>
+      <ul class="stx__tiles"><li><b data-k="kg" data-v="21389">21,389</b><span>kg of fish</span></li><li><b data-k="n" data-v="15435">15,435</b><span>fish landed</span></li><li><b data-k="water_m" data-v="21630" data-t="hm">360<small>h</small> 30<small>min</small></b><span>on the water</span></li><li><b data-k="battles" data-v="146">146</b><span>battles played</span></li></ul>
     </div>
   </div>
 </section>
@@ -244,8 +244,8 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261201i" defer></script>
-<script src="/assets/stats.js?v=20261201i" defer></script>
+<script src="/assets/hero-water.js?v=20261201j" defer></script>
+<script src="/assets/stats.js?v=20261201j" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>

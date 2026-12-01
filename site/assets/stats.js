@@ -12,14 +12,19 @@
   var fmt = function (v, dec) { return Number(v).toLocaleString(EN ? 'en-US' : 'uk-UA', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }); };
   var els = Array.prototype.slice.call(box.querySelectorAll('[data-k]'));
   var shown = false, data = null;
+  var U = EN ? ['h', 'min'] : ['год', 'хв'];
+  function put(el, v) {   // hours and minutes: «360 год 30 хв», the units small
+    if (el.dataset.t !== 'hm') { el.textContent = fmt(v); return; }
+    el.innerHTML = fmt(Math.floor(v / 60)) + '<small>' + U[0] + '</small> ' + (v % 60) + '<small>' + U[1] + '</small>';
+  }
   function count(el, to) {
-    if (still) { el.textContent = fmt(to); return; }
+    if (still) { put(el, to); return; }
     var t0 = performance.now(), D = 1400;
     (function f(t) { var k = Math.min(1, (t - t0) / D); k = 1 - Math.pow(1 - k, 3);
-      el.textContent = fmt(Math.round(to * k)); if (k < 1) requestAnimationFrame(f); })(t0);
+      put(el, Math.round(to * k)); if (k < 1) requestAnimationFrame(f); })(t0);
   }
   function apply() {
-    els.forEach(function (el) { var v = data ? data[el.dataset.k] : Number(el.dataset.v); if (v == null || isNaN(v)) v = Number(el.dataset.v); count(el, Number(v)); });
+    els.forEach(function (el) { var v = data ? data[el.dataset.k] : Number(el.dataset.v); if (data && v == null && el.dataset.k === 'water_m' && data.water_h != null) v = data.water_h * 60; if (v == null || isNaN(v)) v = Number(el.dataset.v); count(el, Number(v)); });
     var b = data && data.big; if (!b || !SP[b.sp]) return;
     var i = EN ? 1 : 0, f = box.querySelector('.stx__fish');
     f.querySelector('img').src = '/assets/fish/' + b.sp + '.webp';
@@ -35,7 +40,7 @@
     .then(function (j) { if (j && typeof j === 'object' && j.kg != null) data = j; settle(); })
     .catch(function () { settle(); });
   if ('IntersectionObserver' in window) {
-    els.forEach(function (el) { el.textContent = '0'; });
+    els.forEach(function (el) { put(el, 0); });
     new IntersectionObserver(function (es, o) { if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); setTimeout(go, 150); } }, { threshold: .35 }).observe(box);
   }
 })();
