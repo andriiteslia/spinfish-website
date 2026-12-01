@@ -182,6 +182,14 @@
 
   // ---- the fish's minds ----
   const ptr = { x: -1e4, y: -1e4, on: false, lx: null, ly: null, speed: 0 };
+  // 2.12: the aquarium — the block's width, and from the header's line down to the block's bottom or the screen's, whichever is higher
+  const B = { x0: 0, x1: 0, y0: 0, y1: 0 };
+  function bounds() {
+    const r = hero.getBoundingClientRect(), vh = innerHeight || document.documentElement.clientHeight;
+    B.x0 = 0; B.x1 = w;
+    B.y0 = Math.max(h * .12, -r.top / CELL); B.y1 = Math.min(h, (vh - r.top) / CELL);
+    if (B.y1 - B.y0 < h * .35) { B.y0 = h * .12; B.y1 = h; }   // the block is nearly scrolled away — the fish have the whole block
+  }
   function steer(f, want, rate, dt) {
     const da = ((want - f.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     const turn = Math.max(-rate, Math.min(rate, da)) * (dt / 16);
@@ -219,7 +227,18 @@
       f.turn += ((Math.random() - .5) * .5 - f.turn) * .02;
       want = f.a + f.turn;
       if (now < f.rest) speed = S.speed * .35;
-      if (f.sp === 'pike' && Math.sin(now / 2600 + f.ph) > .7) speed = S.speed * .2;   // a pike stands still now and then
+      if (f.sp === 'pike') {
+        // 2.12: a calm pike is an ambusher — it hangs still (only the fins scull), then two or three slow strokes of the tail
+        // with a gentle turn, then a long straight glide that slowly dies away, and it hangs again
+        if (!f.pst || now > f.pnext) {
+          const st = f.pst === 'hold' ? 'stroke' : f.pst === 'stroke' ? 'glide' : 'hold';
+          f.pst = st; f.pnext = now + (st === 'hold' ? 1500 + Math.random() * 2500 : st === 'stroke' ? 900 + Math.random() * 600 : 1800 + Math.random() * 1800);
+          if (st === 'stroke') f.pwant = f.a + (Math.random() - .5) * 1.2;
+        }
+        if (f.pst === 'hold') { want = f.a; speed = S.speed * .04; rate = 0; }
+        else if (f.pst === 'stroke') { want = f.pwant; speed = S.speed * 2.2; rate = .012; }
+        else { want = f.a; speed = S.speed * .25; rate = 0; }
+      }
       if (f.sp === 'perch') {
         let cx = 0, cy = 0, ax = 0, ay = 0, n = 0, sx = 0, sy = 0;
         for (const o of fish) {
@@ -235,40 +254,54 @@
         }
       }
     }
-    // the edges: turn back softly (the fish never leave the water for long)
-    const m = f.len * .6;
-    if (f.mode !== 'flee') {
-      if (f.x < m) want = blend(want, 0, (m - f.x) / m);
-      else if (f.x > w - m) want = blend(want, Math.PI, (f.x - w + m) / m);
-      if (f.y < h * .12 + m) want = blend(want, Math.PI / 2, (h * .12 + m - f.y) / m);
-      else if (f.y > h - m) want = blend(want, -Math.PI / 2, (f.y - h + m) / m);
+    // 2.12: the edges are an aquarium's glass — the block's sides and the part of it seen on the screen;
+    // a fish turns back softly, and a scared one heading into the glass picks a new way out along it
+    const m = f.len * .8;
+    if (f.x < B.x0 + m || f.x > B.x1 - m || f.y < B.y0 + m || f.y > B.y1 - m) rate = Math.max(rate, .015);   // even a hanging pike turns from the glass
+    if (f.x < B.x0 + m) want = blend(want, 0, (B.x0 + m - f.x) / m);
+    else if (f.x > B.x1 - m) want = blend(want, Math.PI, (f.x - B.x1 + m) / m);
+    if (f.y < B.y0 + m) want = blend(want, Math.PI / 2, (B.y0 + m - f.y) / m);
+    else if (f.y > B.y1 - m) want = blend(want, -Math.PI / 2, (f.y - B.y1 + m) / m);
+    if (f.mode === 'flee' && f.fa != null) {
+      const ax = Math.cos(f.a), ay = Math.sin(f.a), e2 = f.len * .7;
+      if ((ax < 0 && f.x < B.x0 + e2) || (ax > 0 && f.x > B.x1 - e2) || (ay < 0 && f.y < B.y0 + e2) || (ay > 0 && f.y > B.y1 - e2)) f.fa = escape(f, f.a);
     }
     const turned = steer(f, want, rate, dt);
     const gl = S.snap && f.mode === 'flee' && now - f.dart >= 320;
-    f.v += (speed - f.v) * Math.min(1, (f.mode === 'flee' ? (S.snap ? (gl ? .035 : .6) : .25) : .05) * (dt / 16));
+    const calm = f.sp === 'pike' && f.mode === 'cruise' ? (f.pst === 'stroke' ? .04 : .012) : .05;
+    f.v += (speed - f.v) * Math.min(1, (f.mode === 'flee' ? (S.snap ? (gl ? .035 : .6) : .25) : calm) * (dt / 16));
     f.x += Math.cos(f.a) * f.v * (dt / 16) * 1.6; f.y += Math.sin(f.a) * f.v * (dt / 16) * 1.6;
     // the body bends into the turn (a C-shape): the curvature of the path, softened, at most a strong C
     const step2 = Math.max(S.speed, f.v) * (dt / 16) * 1.6, kmax = .9 / f.len;   // at most ≈ a tenth of the length off the line at the ends
     f.kap = (f.kap || 0) + (Math.max(-kmax, Math.min(kmax, turned / step2 * .5)) - (f.kap || 0)) * Math.min(1, .15 * (dt / 16));
-    f.x = Math.max(-f.len, Math.min(w + f.len, f.x)); f.y = Math.max(-f.len, Math.min(h + f.len, f.y));
+    // the glass: the whole fish stays inside the block; the part off the screen (scrolled away) pushes the fish back gently
+    const g = f.len * .45;
+    f.x = Math.max(g, Math.min(w - g, f.x)); f.y = Math.max(h * .12 + g * .5, Math.min(h - g, f.y));
+    if (f.y < B.y0 + g) f.y += Math.min(B.y0 + g - f.y, 2 * (dt / 16));
+    else if (f.y > B.y1 - g) f.y -= Math.min(f.y - B.y1 + g, 2 * (dt / 16));
     if (S.snap) {
       // the pike does not flutter: on a dart — two wide strokes of the tail (one cycle in 320 ms), then a glide with a still tail
       const k = now - (f.dart || -1e9);
       if (f.mode === 'flee' && k < 320) { f.ph += (dt / 320) * Math.PI * 2; f.big = 1; }
+      else if (f.sp === 'pike' && f.mode === 'cruise' && f.pst) {
+        const beat = f.pst === 'stroke';
+        f.ph += (beat ? .1 : .004) * (dt / 16);
+        f.big = (f.big || 0) + ((beat ? .3 : 0) - (f.big || 0)) * Math.min(1, .06 * (dt / 16));
+      }
       else { f.ph += (.03 + Math.min(.15, f.v) * .25) * (dt / 16); f.big = (f.big || 0) * Math.pow(.9, dt / 16); }
     } else f.ph += (.06 + f.v * .9) * (dt / 16);              // the tail beats faster when the fish hurries
     if (f.mode === 'flee' && Math.random() < .04) splash(f.x, f.y, 70, 1);   // a startled fish stirs the surface
   }
   // where to flee: away from the pointer, but towards open water — a fish in a corner slips out along the wall, it does not spin
   function escape(f, away) {
-    const top = h * .12, M = f.len * .5;
+    const M = f.len * .6;
     let best = away, bestS = -1e9;
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2, cx = Math.cos(a), cy = Math.sin(a);
       // how far the fish can swim this way before a wall
       let room = 1e9;
-      if (cx > 1e-3) room = Math.min(room, (w - M - f.x) / cx); else if (cx < -1e-3) room = Math.min(room, (M - f.x) / cx);
-      if (cy > 1e-3) room = Math.min(room, (h - M - f.y) / cy); else if (cy < -1e-3) room = Math.min(room, (top + M - f.y) / cy);
+      if (cx > 1e-3) room = Math.min(room, (B.x1 - M - f.x) / cx); else if (cx < -1e-3) room = Math.min(room, (B.x0 + M - f.x) / cx);
+      if (cy > 1e-3) room = Math.min(room, (B.y1 - M - f.y) / cy); else if (cy < -1e-3) room = Math.min(room, (B.y0 + M - f.y) / cy);
       room = Math.max(0, Math.min(room, f.len * 3)) / (f.len * 3);
       const s = Math.cos(a - away) + room * 1.6 - (room < .15 ? 2 : 0);
       if (s > bestS) { bestS = s; best = a; }
@@ -394,6 +427,7 @@
     if (seen && !document.hidden) {
       ptr.speed *= .92;
       if (now > nextDrop) { splash(Math.random() * w, h * 0.15 + Math.random() * h * 0.85, 200, 2); nextDrop = now + 2500 + Math.random() * 3500; }
+      bounds();
       for (const f of fish) think(f, now, dt);
       paintBg(now); step(); step(); render();
     }
