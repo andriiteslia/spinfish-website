@@ -22,10 +22,8 @@
   --gutter: 20px;
   --top: 64px;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #071a2c; --bg2: #0c2238; --card: #0f2a44; --ink: #eaf3fb; --sub: #9db4c9; --line: #1d3a55;
-    --blue: #6ab8ff; --blue-ink: #8cc8ff; --pill: #eaf3fb; --pill-ink: #071a2c; }
-}
+/* 1.12: light only — no dark theme (the browser too: no auto-darkening of form fields and scrollbars) */
+:root { color-scheme: light; }
 * { box-sizing: border-box; }
 /* 30.11: «До змісту» — for the keyboard: hidden until it gets focus */
 .skip { position: absolute; left: 12px; top: -60px; z-index: 50; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
@@ -74,7 +72,6 @@ img { max-width: 100%; height: auto; display: block; }
 .more__menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 240px; padding: 6px;
   display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
   box-shadow: 0 12px 32px rgba(11, 37, 64, .16); --ink: #0b2540; }
-@media (prefers-color-scheme: dark) { .more__menu { --ink: #eaf3fb; } }
 .top__links .more__menu a { display: block; padding: 10px 12px; margin: 0; border: 0; border-radius: 10px; font-size: 14px; color: var(--ink); text-decoration: none; }
 .top__links .more__menu a:hover { background: var(--bg2); }
 .top__links .more__menu a[aria-current="true"] { background: var(--bg2); font-weight: 600; }
@@ -106,7 +103,6 @@ img { max-width: 100%; height: auto; display: block; }
   .is-menu, .is-menu body { overflow: hidden; }   /* the page under the menu does not scroll */
   .is-menu .top { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }   /* a blur on the bar would make it the box of the fixed menu */
   .top__menu-stores .store { align-items: center; text-align: center; }
-  @media (prefers-color-scheme: dark) { .top__menu-stores .store:not(.is-gold) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 5px 0 rgba(0, 0, 0, .35); } }
 }
 
 /* hero (home) — 30.11 (E): bright living water (hero-water.js), the title in the middle, three phones fanned out, stickers */
@@ -262,7 +258,7 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 }
 
 /* 1.12: the partners — their own colour logos in a row, no tiles; each sized by how much ink it has, so they weigh the same
-   (M5 Craft — a solid block — smaller, Select — thin — wider); the dark scheme — Upstream and Select with white letters */
+   (M5 Craft — a solid block — smaller, Select — thin — wider); light only since 1.12 */
 .partners { text-align: center; }
 .partners__k { margin: 24px 0 28px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
 .partners__row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px 56px; }
@@ -320,7 +316,6 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 .form textarea { min-height: 150px; resize: vertical; }
 /* 1.12: the select's arrow — Lucide chevron-down (the browser's own sat off-centre) */
 .form select { -webkit-appearance: none; appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234f6479' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 20px 20px; }
-@media (prefers-color-scheme: dark) { .form select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239db4c9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); } }
 .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent); }
 .form .hp { position: absolute; left: -9999px; }
 .form small { color: var(--sub); font-weight: 400; }

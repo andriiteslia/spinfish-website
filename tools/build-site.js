@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261201n';                      // cache-busting for site.css
+const V = '20261201o';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -67,8 +67,8 @@ function frame(lang, page, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${desc}">
-<meta name="theme-color" content="#eaf4fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#071a2c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eaf4fb">
+<meta name="color-scheme" content="light">
 ${P.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${ORIGIN}${url(lang, page)}">
 <link rel="alternate" hreflang="uk" href="${ORIGIN}${url('uk', page)}">
 <link rel="alternate" hreflang="en" href="${ORIGIN}${url('en', page)}">
