@@ -12,12 +12,15 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261201m';                      // cache-busting for site.css
+const V = '20261201n';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
 const PAGES = {
-  home:      { path: '',               uk: 'Spin Fish — спінінгова риболовля', en: 'Spin Fish — spinning fishing game' },
+  home:      { path: '',               uk: 'Spin Fish — гра риболовля, симулятор спінінгу на телефон', en: 'Spin Fish — spin fishing game and simulator for your phone',
+    // 1.12 (SEO): the title and description in search — the words people search for (гра риболовля, симулятор, спінінг, щука, водойми)
+    desc: { uk: 'Безкоштовна гра риболовля для iPhone і Android: симулятор спінінгу — щука, судак, окунь і сом на Дніпрі, Дністрі, в Карпатах, на Чорному морі й 33 водоймах Європи.',
+            en: 'A free fishing game for iPhone and Android: a spin fishing simulator — pike, zander, perch and catfish on the Dnipro, the Dniester, the Black Sea and 33 waters across Europe.' } },
   privacy:   { path: 'privacy/',       uk: 'Політика конфіденційності', en: 'Privacy Policy' },
   terms:     { path: 'terms/',         uk: 'Умови користування', en: 'Terms of Use' },
   delete:    { path: 'delete-account/', uk: 'Видалити акаунт', en: 'Delete your account' },
@@ -33,6 +36,16 @@ const T = {
   en: { desc: 'Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.',
     home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content', soon: 'Coming soon to', soonIos: 'Coming soon to the' },
 };
+// 1.12 (SEO): what Google reads about the game — the app (free, iOS / Android, two languages) and the site
+const ld = (lang, desc) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+  { '@type': ['MobileApplication', 'VideoGame'], name: 'Spin Fish', url: `${ORIGIN}${lang === 'en' ? '/en/' : '/'}`, description: desc,
+    applicationCategory: 'GameApplication', applicationSubCategory: lang === 'en' ? 'Fishing simulator' : 'Симулятор риболовлі',
+    genre: lang === 'en' ? ['Fishing', 'Simulation', 'Sports'] : ['Риболовля', 'Симулятор', 'Спорт'],
+    operatingSystem: 'iOS, Android', gamePlatform: ['iOS', 'Android'], inLanguage: ['uk', 'en'],
+    image: `${ORIGIN}/assets/og${lang === 'en' ? '-en' : ''}.jpg`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    author: { '@type': 'Person', name: 'Andrii Teslia' } },
+  { '@type': 'WebSite', name: 'Spin Fish', url: `${ORIGIN}/`, inLanguage: lang },
+] })}</script>`;
 const url = (lang, p) => `/${lang === 'en' ? 'en/' : ''}${PAGES[p].path}`;
 
 function frame(lang, page, body) {
@@ -44,6 +57,7 @@ function frame(lang, page, body) {
   const anchor = (id) => `<a href="${url(lang, 'home')}#${id}">${t[id]}</a>`;   // the home page's sections
   const nav = anchor('about') + anchor('screens') + link('support') + `<details class="more"><summary${inMore ? ' aria-current="true"' : ''}>${t.more}<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="more__menu">${MORE.map(link).join('')}</div></details>`;
   const title = isHome ? P[lang] : `${P[lang]} — Spin Fish`;
+  const desc = (P.desc && P.desc[lang]) || t.desc;
   // 1.12: the phone menu — the store buttons, one under the other (like the home page's: until the real links — to the home page)
   const stores = `<div class="top__menu-stores"><a class="store is-gold" href="${url(lang, 'home')}" data-store="ios"><small>${t.soonIos}</small><b>App Store</b></a><a class="store" href="${url(lang, 'home')}" data-store="android"><small>${t.soon}</small><b>Google Play</b></a></div>`;
   return `<!doctype html>
@@ -52,19 +66,20 @@ function frame(lang, page, body) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
-<meta name="description" content="${t.desc}">
+<meta name="description" content="${desc}">
 <meta name="theme-color" content="#eaf4fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#071a2c" media="(prefers-color-scheme: dark)">
 ${P.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${ORIGIN}${url(lang, page)}">
 <link rel="alternate" hreflang="uk" href="${ORIGIN}${url('uk', page)}">
 <link rel="alternate" hreflang="en" href="${ORIGIN}${url('en', page)}">
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}${url('uk', page)}">${isHome ? '\n' + ld(lang, desc) : ''}
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=${V}">
 <meta property="og:title" content="${title}">
-<meta property="og:description" content="${t.desc}">
+<meta property="og:description" content="${desc}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spin Fish">
 <meta property="og:url" content="${ORIGIN}${url(lang, page)}">
@@ -126,8 +141,11 @@ fs.writeFileSync(path.join(OUT, '404.html'), frame('uk', 'thanks', fs.readFileSy
 fs.copyFileSync(path.join(SRC, 'site.css'), path.join(OUT, 'assets', 'site.css'));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 const pages = Object.keys(PAGES).filter((p) => !PAGES[p].noindex);
-fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
-  pages.flatMap((p) => ['uk', 'en'].map((l) => `  <url><loc>${ORIGIN}${url(l, p)}</loc></url>`)).join('\n')}\n</urlset>\n`);
+// 1.12 (SEO): the date of the last change and both languages of every page
+const LASTMOD = '2026-12-01';   // change when the pages change
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${
+  pages.flatMap((p) => ['uk', 'en'].map((l) => `  <url><loc>${ORIGIN}${url(l, p)}</loc><lastmod>${LASTMOD}</lastmod>${
+    ['uk', 'en'].map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${url(a, p)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${url('uk', p)}"/></url>`)).join('\n')}\n</urlset>\n`);
 // security headers + long cache for assets (Netlify reads site/_headers)
 fs.writeFileSync(path.join(OUT, '_headers'), `/*
   X-Content-Type-Options: nosniff
