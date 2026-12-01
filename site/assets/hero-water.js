@@ -66,7 +66,7 @@
   function spine(f, n) {
     const L = f.len, amp = L * (.035 + (SP[f.sp].snap ? .11 * (SP[f.sp].kick || 1) * (f.big || 0) + Math.min(.02, f.v * .05) : Math.min(.06, f.v * .12))), pts = [];
     for (let i = 0; i <= n; i++) {
-      const s = i / n, x = L * (.5 - s), y = amp * Math.sin(f.ph - s * 4.2) * (s * s + .08);
+      const s = i / n, x = L * (.5 - s), y = amp * Math.sin(f.ph - s * 4.2) * (s * s + .08) + (f.kap || 0) * x * x * .5;
       pts.push([x, y]);
     }
     return pts;
@@ -184,7 +184,9 @@
   const ptr = { x: -1e4, y: -1e4, on: false, lx: null, ly: null, speed: 0 };
   function steer(f, want, rate, dt) {
     const da = ((want - f.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-    f.a += Math.max(-rate, Math.min(rate, da)) * (dt / 16);
+    const turn = Math.max(-rate, Math.min(rate, da)) * (dt / 16);
+    f.a += turn;
+    return turn;
   }
   function think(f, now, dt) {
     const S = SP[f.sp], px = ptr.x / CELL, py = ptr.y / CELL;
@@ -194,14 +196,18 @@
       const d = Math.hypot(f.x - px, f.y - py), R = (26 + Math.min(40, ptr.speed * 3)) * S.shy;
       if (d < R) {
         // the pike's dart leaves a swirl; still near the pointer after the glide — one more dart
-        if (S.snap && (f.mode !== 'flee' || now - (f.dart || 0) > 650)) { splash(f.x, f.y, 260, 2); f.dart = now; }
-        f.mode = 'flee'; f.till = now + (S.snap ? 450 : 700) + Math.random() * 500; f.fx = px; f.fy = py;
+        const fresh = f.mode !== 'flee';
+        if (S.snap && (fresh || now - (f.dart || 0) > 1100)) { splash(f.x, f.y, 260, 2); f.dart = now; f.fa = null; }
+        f.mode = 'flee'; f.till = now + (S.snap ? 650 : 700) + Math.random() * 500; f.fx = px; f.fy = py;
+        if (fresh) f.fa = null;
       }
     }
     if (f.mode === 'flee' && now > f.till) { f.mode = 'cruise'; f.rest = now + 400 + Math.random() * 900; }
     if (f.mode === 'look' && now > f.till) f.mode = 'cruise';
     if (f.mode === 'flee') {
-      want = escape(f, Math.atan2(f.y - f.fy, f.x - f.fx)); rate = S.snap ? .45 : .22;
+      // 2.12: the way out is chosen once per dart and the fish turns along an arc while it speeds up — it does not spin on the spot
+      if (f.fa == null) f.fa = escape(f, Math.atan2(f.y - f.fy, f.x - f.fx));
+      want = f.fa; rate = S.snap ? (now - f.dart < 320 ? .11 : .05) : .1;
       const left = (f.till - now) / 1000; speed = S.speed * (1 + S.burst * Math.min(1, left * 1.6));
       if (S.snap) speed = now - f.dart < 320 ? S.speed * (1 + S.burst) : S.speed;   // the pike: two strokes, then it glides
     } else if (f.mode === 'look' && now > f.start) {
@@ -237,10 +243,13 @@
       if (f.y < h * .12 + m) want = blend(want, Math.PI / 2, (h * .12 + m - f.y) / m);
       else if (f.y > h - m) want = blend(want, -Math.PI / 2, (f.y - h + m) / m);
     }
-    steer(f, want, rate, dt);
+    const turned = steer(f, want, rate, dt);
     const gl = S.snap && f.mode === 'flee' && now - f.dart >= 320;
     f.v += (speed - f.v) * Math.min(1, (f.mode === 'flee' ? (S.snap ? (gl ? .035 : .6) : .25) : .05) * (dt / 16));
     f.x += Math.cos(f.a) * f.v * (dt / 16) * 1.6; f.y += Math.sin(f.a) * f.v * (dt / 16) * 1.6;
+    // the body bends into the turn (a C-shape): the curvature of the path, softened, at most a strong C
+    const step2 = Math.max(S.speed, f.v) * (dt / 16) * 1.6, kmax = .9 / f.len;   // at most ≈ a tenth of the length off the line at the ends
+    f.kap = (f.kap || 0) + (Math.max(-kmax, Math.min(kmax, turned / step2 * .5)) - (f.kap || 0)) * Math.min(1, .15 * (dt / 16));
     f.x = Math.max(-f.len, Math.min(w + f.len, f.x)); f.y = Math.max(-f.len, Math.min(h + f.len, f.y));
     if (S.snap) {
       // the pike does not flutter: on a dart — two wide strokes of the tail (one cycle in 320 ms), then a glide with a still tail
@@ -275,7 +284,7 @@
     const now = performance.now();
     for (const f of fish) {
       const d = Math.hypot(f.x - x, f.y - y);
-      if (d < f.len * 1.2) { f.mode = 'flee'; f.till = now + 900; f.fx = x; f.fy = y; continue; }
+      if (d < f.len * 1.2) { f.mode = 'flee'; f.till = now + 900; f.fx = x; f.fy = y; f.fa = null; continue; }
       if (d < Math.max(w, h) * .55 && Math.random() < SP[f.sp].curious) {
         f.mode = 'look'; f.start = now + 250 + Math.random() * 700; f.till = f.start + 2600 + Math.random() * 1500;
         const a = Math.random() * 6.28; f.tx = x + Math.cos(a) * 3; f.ty = y + Math.sin(a) * 3;
