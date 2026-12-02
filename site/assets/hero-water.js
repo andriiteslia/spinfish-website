@@ -43,7 +43,7 @@
   // ---- the fish ----
   // half-width of the body (× length) from the snout (0) to the tail root (1), seen from above
   const SP = {
-    pike:   { w: [.034, .05, .062, .066, .064, .058, .048, .036, .024], tail: .16, fin: .05, bars: 0, spots: true, col: [70, 92, 58], speed: .07, burst: 40, shy: 1.1, curious: .9, snap: true },   // the pike: a sharp dart away
+    pike:   { w: [.034, .05, .062, .066, .064, .058, .048, .036, .024], tail: .16, fin: .05, bars: 0, spots: true, col: [70, 92, 58], speed: .07, burst: 34, shy: 1.1, curious: .9, snap: true, kick: .55 },   // the pike: a sharp dart away
     zander: { w: [.012, .04, .066, .08, .08, .07, .052, .034, .02], tail: .17, fin: .055, bars: 6, col: [84, 98, 98], fins: [120, 130, 125], speed: .1, burst: 13, shy: .9, curious: .6, snap: true, kick: .6 },   // the zander: a dart like the pike's, half as strong
     perch:  { w: [.03, .085, .125, .145, .14, .12, .085, .05, .028], tail: .2, fin: .065, bars: 5, col: [86, 100, 56], fins: [196, 92, 46], speed: .16, burst: 6, shy: 1, curious: .55 },
   };
@@ -64,7 +64,8 @@
   }
   // the body bends: a wave runs from the head to the tail, stronger at the tail and when the fish swims faster
   function spine(f, n) {
-    const L = f.len, amp = L * (.035 + (SP[f.sp].snap ? .11 * (SP[f.sp].kick || 1) * (f.big || 0) + Math.min(.02, f.v * .05) : Math.min(.06, f.v * .12))), pts = [];
+    const bendk = 1 - Math.min(.6, Math.abs(f.kap || 0) * f.len * .7);   // a fish bent into a turn waves its tail less
+    const L = f.len, amp = bendk * L * (.035 + (SP[f.sp].snap ? .11 * (SP[f.sp].kick || 1) * (f.big || 0) + Math.min(.02, f.v * .05) : Math.min(.06, f.v * .12))), pts = [];
     for (let i = 0; i <= n; i++) {
       const s = i / n, x = L * (.5 - s), y = amp * Math.sin(f.ph - s * 4.2) * (s * s + .08) + (f.kap || 0) * x * x * .5;
       pts.push([x, y]);
@@ -215,9 +216,9 @@
     if (f.mode === 'flee') {
       // 2.12: the way out is chosen once per dart and the fish turns along an arc while it speeds up — it does not spin on the spot
       if (f.fa == null) f.fa = escape(f, Math.atan2(f.y - f.fy, f.x - f.fx));
-      want = f.fa; rate = S.snap ? (now - f.dart < 320 ? .11 : .05) : .1;
+      want = f.fa; rate = S.snap ? (now - f.dart < 420 ? .1 : .05) : .1;
       const left = (f.till - now) / 1000; speed = S.speed * (1 + S.burst * Math.min(1, left * 1.6));
-      if (S.snap) speed = now - f.dart < 320 ? S.speed * (1 + S.burst) : S.speed;   // the pike: two strokes, then it glides
+      if (S.snap) speed = now - f.dart < 420 ? S.speed * (1 + S.burst) : S.speed;   // the pike: a stroke, then it glides
     } else if (f.mode === 'look' && now > f.start) {
       const d = Math.hypot(f.tx - f.x, f.ty - f.y);
       want = Math.atan2(f.ty - f.y, f.tx - f.x); rate = .06;
@@ -264,12 +265,18 @@
     else if (f.y > B.y1 - m) want = blend(want, -Math.PI / 2, (f.y - B.y1 + m) / m);
     if (f.mode === 'flee' && f.fa != null) {
       const ax = Math.cos(f.a), ay = Math.sin(f.a), e2 = f.len * .7;
-      if ((ax < 0 && f.x < B.x0 + e2) || (ax > 0 && f.x > B.x1 - e2) || (ay < 0 && f.y < B.y0 + e2) || (ay > 0 && f.y > B.y1 - e2)) f.fa = escape(f, f.a);
+      if ((ax < 0 && f.x < B.x0 + e2) || (ax > 0 && f.x > B.x1 - e2) || (ay < 0 && f.y < B.y0 + e2) || (ay > 0 && f.y > B.y1 - e2)) { if (now - (f.faAt || 0) > 400) { f.fa = escape(f, f.a); f.faAt = now; } }
     }
     const turned = steer(f, want, rate, dt);
-    const gl = S.snap && f.mode === 'flee' && now - f.dart >= 320;
+    const gl = S.snap && f.mode === 'flee' && now - f.dart >= 420;
+    {   // the glass ahead: slow down before it
+      const cx = Math.cos(f.a), cy = Math.sin(f.a); let room = 1e9;
+      if (cx > 1e-3) room = Math.min(room, (B.x1 - f.x) / cx); else if (cx < -1e-3) room = Math.min(room, (B.x0 - f.x) / cx);
+      if (cy > 1e-3) room = Math.min(room, (B.y1 - f.y) / cy); else if (cy < -1e-3) room = Math.min(room, (B.y0 - f.y) / cy);
+      const near = f.len * 1.3; if (room < near) speed *= Math.max(.2, room / near);
+    }
     const calm = f.sp === 'pike' && f.mode === 'cruise' ? (f.pst === 'stroke' ? .04 : .012) : .05;
-    f.v += (speed - f.v) * Math.min(1, (f.mode === 'flee' ? (S.snap ? (gl ? .035 : .6) : .25) : calm) * (dt / 16));
+    f.v += (speed - f.v) * Math.min(1, (f.mode === 'flee' ? (S.snap ? (gl ? .035 : .3) : .25) : calm) * (dt / 16));
     f.x += Math.cos(f.a) * f.v * (dt / 16) * 1.6; f.y += Math.sin(f.a) * f.v * (dt / 16) * 1.6;
     // the body bends into the turn (a C-shape): the curvature of the path, softened, at most a strong C
     const step2 = Math.max(S.speed, f.v) * (dt / 16) * 1.6, kmax = .9 / f.len;   // at most ≈ a tenth of the length off the line at the ends
@@ -282,13 +289,13 @@
     if (S.snap) {
       // the pike does not flutter: on a dart — two wide strokes of the tail (one cycle in 320 ms), then a glide with a still tail
       const k = now - (f.dart || -1e9);
-      if (f.mode === 'flee' && k < 320) { f.ph += (dt / 320) * Math.PI * 2; f.big = 1; }
+      if (f.mode === 'flee' && k < 420) { f.ph += (dt / 420) * Math.PI * 2; f.big = (f.big || 0) + (Math.sin(Math.PI * k / 420) - (f.big || 0)) * Math.min(1, .35 * (dt / 16)); }
       else if (f.sp === 'pike' && f.mode === 'cruise' && f.pst) {
         const beat = f.pst === 'stroke';
         f.ph += (beat ? .1 : .004) * (dt / 16);
         f.big = (f.big || 0) + ((beat ? .3 : 0) - (f.big || 0)) * Math.min(1, .06 * (dt / 16));
       }
-      else { f.ph += (.03 + Math.min(.15, f.v) * .25) * (dt / 16); f.big = (f.big || 0) * Math.pow(.9, dt / 16); }
+      else { f.ph += (.03 + Math.min(.15, f.v) * .25) * (dt / 16); f.big = (f.big || 0) * Math.pow(.95, dt / 16); }
     } else f.ph += (.06 + f.v * .9) * (dt / 16);              // the tail beats faster when the fish hurries
     if (f.mode === 'flee' && Math.random() < .04) splash(f.x, f.y, 70, 1);   // a startled fish stirs the surface
   }
