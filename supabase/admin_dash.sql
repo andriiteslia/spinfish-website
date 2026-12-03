@@ -122,7 +122,7 @@ end $$;
 revoke all on function public.sf_admin_dash() from public, anon;
 grant execute on function public.sf_admin_dash() to authenticated;
 
--- the players: e-mail and name (Google / Apple), nick#tag, kind, level, Luska, xp, time, fish, last day
+-- the players: e-mail and name (Google / Apple), nick#tag, kind, level, Luska, xp, time, fish, last day, push (the phones with a push token: ios / android)
 create or replace function public.sf_admin_players() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare r jsonb;
@@ -146,6 +146,7 @@ begin
            (select sum(d.water_s) from public.play_devices d where d.user_id = u.id) as water_s,
            (select max(d.day) from public.play_days d where d.user_id = u.id) as last_day,
            (select count(*) from public.play_days d where d.user_id = u.id and d.play_s > 0) as days,
+           (select string_agg(distinct t.platform, ',') from public.push_tokens t where t.user_id = u.id) as push,
            bt.n as fish_n, round(bt.kg, 1) as fish_kg
       from auth.users u
       left join public.profiles pr on pr.user_id = u.id
@@ -155,3 +156,125 @@ begin
 end $$;
 revoke all on function public.sf_admin_players() from public, anon;
 grant execute on function public.sf_admin_players() to authenticated;
+
+-- 4.12 (2): the numbers for a period the owner picks (today, yesterday, 7 / 14 / 30 days, 3 / 6 months, a year) and the same
+-- period just before it (for the «compared with» line). Buckets: one day → hours, up to 92 days → days, longer → weeks (Kyiv).
+-- Play time exists only by days (play_days), so the hourly view has no «players» bars — fish, Luska and new players have hours.
+create or replace function public.sf_admin_range(p_from date, p_to date) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Europe/Kyiv')::date;
+  v_from date; v_to date; v_n integer; v_pf date; v_g text;
+  v_t0 timestamptz; v_t1 timestamptz; v_p0 timestamptz;
+  r jsonb;
+begin
+  perform public.sf_admin_check();
+  v_to   := least(coalesce(p_to, v_today), v_today);
+  v_from := least(coalesce(p_from, v_to), v_to);
+  if v_to - v_from > 400 then v_from := v_to - 400; end if;
+  v_n  := v_to - v_from + 1;
+  v_pf := v_from - v_n;
+  v_g  := case when v_n = 1 then 'hour' when v_n <= 92 then 'day' else 'week' end;
+  v_t0 := v_from::timestamp at time zone 'Europe/Kyiv';
+  v_t1 := (v_to + 1)::timestamp at time zone 'Europe/Kyiv';
+  v_p0 := v_pf::timestamp at time zone 'Europe/Kyiv';
+
+  with
+    b as (
+      select to_char(x, 'YYYY-MM-DD"T"HH24') k from generate_series(v_from::timestamp, v_from::timestamp + interval '23 hours', interval '1 hour') x where v_g = 'hour'
+      union all
+      select to_char(x, 'YYYY-MM-DD') from generate_series(v_from::timestamp, v_to::timestamp, interval '1 day') x where v_g = 'day'
+      union all
+      select to_char(x, 'YYYY-MM-DD') from generate_series(date_trunc('week', v_from::timestamp), v_to::timestamp, interval '1 week') x where v_g = 'week'),
+    u as (select id, is_anonymous anon, created_at, (created_at at time zone 'Europe/Kyiv')::date d0,
+                 coalesce(raw_app_meta_data->'providers', '[]'::jsonb) prov,
+                 case v_g when 'hour' then to_char(created_at at time zone 'Europe/Kyiv', 'YYYY-MM-DD"T"HH24')
+                          when 'day'  then to_char(created_at at time zone 'Europe/Kyiv', 'YYYY-MM-DD')
+                          else to_char(date_trunc('week', created_at at time zone 'Europe/Kyiv'), 'YYYY-MM-DD') end k
+            from auth.users),
+    uc as (select * from u where created_at >= v_t0 and created_at < v_t1),
+    pd as (select user_id, day, play_s, water_s,
+                  case v_g when 'day' then to_char(day, 'YYYY-MM-DD') when 'week' then to_char(date_trunc('week', day::timestamp), 'YYYY-MM-DD') end k
+             from public.play_days where day between v_pf and v_to and play_s > 0),
+    pdc as (select * from pd where day >= v_from),
+    led as (select user_id, created_at, k op_k, sum, op,
+                   case v_g when 'hour' then to_char(created_at at time zone 'Europe/Kyiv', 'YYYY-MM-DD"T"HH24')
+                            when 'day'  then to_char(created_at at time zone 'Europe/Kyiv', 'YYYY-MM-DD')
+                            else to_char(date_trunc('week', created_at at time zone 'Europe/Kyiv'), 'YYYY-MM-DD') end k
+              from public.wallet_ledger where ok and created_at >= v_p0 and created_at < v_t1),
+    ledc as (select * from led where created_at >= v_t0),
+    fish as (select user_id, k, op->>'sp' sp, op->>'lake' lake, coalesce((op->>'kg')::numeric, 0) kg from ledc where op_k = 'fish'),
+    act as (select distinct user_id from pdc),
+    who as (select user_id, coalesce(nullif(nick, ''), '?') || '#' || lpad(coalesce(tag, 0)::text, 4, '0') nick from public.profiles),
+    s_act as (select k, count(distinct user_id) n, round(avg(play_s) / 60.0, 1) m from pdc group by k),
+    s_new as (select k, count(*) n from uc group by k),
+    s_fish as (select k, count(*) n, round(sum(kg), 1) kg, count(distinct user_id) p from fish group by k),
+    s_econ as (select k, sum(sum) filter (where sum > 0) i, -sum(sum) filter (where sum < 0) o from ledc group by k),
+    ret as (
+      select x.n, count(*) cohort, round(100.0 * count(*) filter (where exists (
+               select 1 from public.play_days p where p.user_id = uc.id and p.day = uc.d0 + x.n and p.play_s > 0)) / nullif(count(*), 0)) pct
+        from uc cross join (values (1), (7), (30)) x(n)
+       where uc.d0 + x.n < v_today
+       group by x.n),
+    ptime as (select user_id, sum(play_s) s, sum(water_s) w, count(*) d from pdc group by user_id)
+  select jsonb_build_object(
+    'at', now(), 'from', v_from, 'to', v_to, 'days', v_n, 'g', v_g, 'pfrom', v_pf, 'pto', v_from - 1, 'today', v_today,
+    'series', (select coalesce(jsonb_agg(jsonb_build_object(
+        'k', b.k, 'act', a.n, 'min', a.m, 'new', coalesce(nw.n, 0), 'fish', coalesce(f.n, 0), 'kg', coalesce(f.kg, 0),
+        'anglers', coalesce(f.p, 0), 'in', coalesce(e.i, 0), 'out', coalesce(e.o, 0)) order by b.k), '[]'::jsonb)
+        from b left join s_act a on a.k = b.k left join s_new nw on nw.k = b.k left join s_fish f on f.k = b.k left join s_econ e on e.k = b.k),
+    'aud', jsonb_build_object(
+       'active', (select count(*) from act),
+       'active_prev', (select count(distinct user_id) from pd where day < v_from),
+       'dau_avg', round((select count(*) from pdc)::numeric / v_n, 1),
+       'dau_avg_prev', round((select count(*) from pd where day < v_from)::numeric / v_n, 1),
+       'new', (select count(*) from uc),
+       'new_prev', (select count(*) from u where created_at >= v_p0 and created_at < v_t0),
+       'new_guest', (select count(*) from uc where anon),
+       'new_google', (select count(*) from uc where prov ? 'google'),
+       'new_apple', (select count(*) from uc where prov ? 'apple'),
+       'returning', (select count(*) from act a join u on u.id = a.user_id where u.created_at < v_t0),
+       'langs', (select jsonb_object_agg(coalesce(lang, '?'), n) from (select p.lang, count(*) n from act a join public.profiles p using (user_id) group by p.lang) x),
+       'versions', (select jsonb_agg(x) from (select w.game_version v, count(*) n from act a join public.wallets w using (user_id) group by 1 order by 2 desc limit 8) x),
+       'ios_push', (select count(distinct t.user_id) from act a join public.push_tokens t using (user_id) where t.platform = 'ios'),
+       'android_push', (select count(distinct t.user_id) from act a join public.push_tokens t using (user_id) where t.platform = 'android')),
+    'retention', jsonb_build_object(
+       'cohort', (select count(*) from uc),
+       'd', (select jsonb_object_agg('d' || n, jsonb_build_object('pct', pct, 'n', cohort)) from ret),
+       'fish1', (select count(*) from uc where exists (select 1 from public.play_events e where e.user_id = uc.id and e.kind = 'fish1')),
+       'lvl5', (select count(*) from uc join public.wallets w on w.user_id = uc.id where w.lvl >= 5),
+       'lvl10', (select count(*) from uc join public.wallets w on w.user_id = uc.id where w.lvl >= 10),
+       'linked', (select count(*) from uc where not anon),
+       'days2', (select count(*) from uc where (select count(*) from public.play_days p where p.user_id = uc.id and p.play_s > 0) >= 2)),
+    'time', jsonb_build_object(
+       'avg_min', (select round(avg(play_s) / 60.0, 1) from pdc),
+       'med_min', (select round(((percentile_cont(0.5) within group (order by play_s)) / 60.0)::numeric, 1) from pdc),
+       'avg_prev_min', (select round(avg(play_s) / 60.0, 1) from pd where day < v_from),
+       'per_user_min', (select round(avg(s) / 60.0, 1) from ptime),
+       'days_per_user', (select round(avg(d), 1) from ptime),
+       'water_share', (select round(100.0 * sum(water_s) / nullif(sum(play_s), 0)) from pdc),
+       'total_h', (select round(coalesce(sum(play_s), 0) / 3600.0) from pdc),
+       'top', (select jsonb_agg(x) from (select w.nick, t.s, t.d from ptime t left join who w using (user_id) order by t.s desc limit 10) x),
+       'low', (select jsonb_agg(x) from (select w.nick, t.s, t.d from ptime t left join who w using (user_id) order by t.s asc limit 5) x)),
+    'fish', jsonb_build_object(
+       'anglers', (select count(distinct user_id) from fish),
+       'n', (select count(*) from fish),
+       'kg', (select round(coalesce(sum(kg), 0), 1) from fish),
+       'n_prev', (select count(*) from led where op_k = 'fish' and created_at < v_t0),
+       'kg_prev', (select round(coalesce(sum(coalesce((op->>'kg')::numeric, 0)), 0), 1) from led where op_k = 'fish' and created_at < v_t0),
+       'species', (select jsonb_agg(x) from (select sp, count(*) n, round(sum(kg), 1) kg from fish group by sp order by 2 desc limit 10) x),
+       'lakes', (select jsonb_agg(x) from (select lake, count(*) n, count(distinct user_id) p from fish group by lake order by 2 desc limit 12) x),
+       'big', (select jsonb_agg(x) from (select f.sp, f.kg, f.lake, w.nick from fish f left join who w using (user_id) order by f.kg desc limit 5) x)),
+    'econ', jsonb_build_object(
+       'bal', (select coalesce(sum(bal), 0) from public.wallets),
+       'in', (select coalesce(sum(sum), 0) from ledc where sum > 0),
+       'out', (select coalesce(-sum(sum), 0) from ledc where sum < 0),
+       'in_prev', (select coalesce(sum(sum), 0) from led where sum > 0 and created_at < v_t0),
+       'out_prev', (select coalesce(-sum(sum), 0) from led where sum < 0 and created_at < v_t0),
+       'spenders', (select count(distinct user_id) from ledc where sum < 0),
+       'by_k', (select jsonb_agg(x) from (select op_k k, sum(sum) s, count(*) n from ledc where sum <> 0 group by op_k order by abs(sum(sum)) desc) x))
+  ) into r;
+  return r;
+end $$;
+revoke all on function public.sf_admin_range(date, date) from public, anon;
+grant execute on function public.sf_admin_range(date, date) to authenticated;

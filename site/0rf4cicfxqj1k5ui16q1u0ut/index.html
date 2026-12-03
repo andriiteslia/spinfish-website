@@ -48,14 +48,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .side__foot b { color: var(--ink); font-weight: 500; }
 .link { border: 0; background: none; padding: 0; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; text-align: left; }
 
-.main { padding: 26px 32px 60px; max-width: 1280px; width: 100%; }
+.main { padding: 26px 32px 60px; max-width: 1680px; width: 100%; }
 .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .top h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
 .top p { margin: 0; color: var(--mute); font-size: 15px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .btn:hover { border-color: #d3d6dc; }
 .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-.btn.busy svg { animation: spin 0.9s linear infinite; }
+.btn svg.spin { transform-origin: 50% 50%; transform-box: fill-box; }
+.btn.busy svg { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* grid & cards */
@@ -126,27 +127,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; height: 40px; }
 .search svg { width: 16px; height: 16px; stroke: var(--mute); fill: none; stroke-width: 1.8; flex: none; }
 .search input { border: 0; outline: 0; font: inherit; font-size: 15px; width: 100%; background: none; }
-select { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 12px; height: 40px; }
+select { font: inherit; font-size: 14px; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0 40px 0 16px; height: 40px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px; }
+select:hover { border-color: #d3d6dc; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl th { text-align: left; font-weight: 500; color: var(--mute); font-size: 12px; padding: 10px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--card); }
 .tbl th.r, .tbl td.r { text-align: right; }
 .tbl th.on { color: var(--ink); }
-.tbl td { padding: 11px 10px; border-bottom: 1px solid var(--line2); vertical-align: middle; white-space: nowrap; }
-.tbl tr:hover td { background: #fafbfc; }
+.tbl td { padding: 11px 10px; border-bottom: 0; vertical-align: middle; white-space: nowrap; }
+.tbl tbody tr:nth-child(even) td { background: #f8f9fb; }
+.tbl tbody tr:hover td { background: #f0f3f8; }
+.tbl td:first-child { border-radius: 8px 0 0 8px; } .tbl td:last-child { border-radius: 0 8px 8px 0; }
 .tbl .who b { font-weight: 500; display: block; }
 .tbl .who span { color: var(--mute); font-size: 12px; }
 .tblwrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
-.tag { display: inline-block; font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 999px; }
+.tag { display: inline-block; vertical-align: middle; white-space: nowrap; line-height: 1.3; font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 999px; }
 .tag.g { background: var(--blue-bg); color: #1d4fbf; }
 .tag.a { background: #eef0f3; color: #2c3038; }
 .tag.both { background: #efeafd; color: #5233b8; }
 .tag.guest { background: #fff6dd; color: #8a5a00; }
+.tag.push { background: var(--up-bg); color: var(--up); }
+.tag.off { background: #f0f1f4; color: var(--soft); }
 .tag.sus { background: var(--down-bg); color: var(--down); }
 .pcards { display: none; }
 .pc { border-top: 1px solid var(--line2); padding: 12px 0; }
 .pc:first-child { border-top: 0; }
 .pc__top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
 .pc__top b { font-weight: 500; font-size: 15px; }
+.pc__tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; flex: none; max-width: 55%; }
+.pc:nth-child(even) { background: #f8f9fb; margin: 0 -16px; padding: 12px 16px; border-radius: 10px; }
+.pc { border-top: 0 !important; }
 .pc__mail { color: var(--mute); font-size: 13px; margin-top: 2px; word-break: break-all; }
 .pc__nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
 .pc__nums div { background: #f7f8fa; border-radius: 8px; padding: 6px 8px; font-size: 12px; color: var(--mute); }
@@ -156,6 +166,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
 /* phone */
 @media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g21 { grid-template-columns: 1fr; } }
 @media (max-width: 900px) {
+  .perbar { margin: 0 -14px 12px; padding: 0 14px; } .perbar .seg--per { flex: 1 1 100%; }
   .app { display: block; background: none; }
   .side { position: sticky; top: 0; z-index: 5; height: auto; flex-direction: row; align-items: center; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); border-right: 0; border-bottom: 1px solid var(--line); background: rgba(251,251,252,.94); backdrop-filter: blur(10px); gap: 8px; }
   .brand { padding: 0; font-size: 0; gap: 0; }
@@ -180,6 +191,11 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
   .foot-m { display: block !important; }
 }
 @media (max-width: 380px) { .g4 { grid-template-columns: 1fr 1fr; gap: 10px; } .kpi .v { font-size: 22px; } .card { padding: 14px; } }
+.perbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.perbar__d { color: var(--mute); font-size: 14px; }
+.seg--per { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg--per::-webkit-scrollbar { display: none; }
+.seg--per button { white-space: nowrap; }
 .foot-m { display: none; text-align: center; margin-top: 24px; font-size: 13px; color: var(--mute); }
 </style>
 </head>
@@ -208,7 +224,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
   <main class="main">
     <div class="top">
       <div><h1 id="title">Огляд</h1><p id="sub"></p></div>
-      <button class="btn" id="ref"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Оновити</button>
+      <button class="btn" id="ref"><svg viewBox="0 0 24 24" class="spin" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v3.6h-3.6M6 21v-3.6h3.6"/></svg>Оновити</button>
     </div>
     <div id="view"></div>
     <div class="foot-m"><span id="upd2"></span> · <button class="link" id="out2">Вийти</button></div>
@@ -261,7 +277,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
   var delta = function (now, prev, unit) {
     if (prev == null) return '';
     var dlt = now - prev, cls = dlt > 0 ? 'up' : dlt < 0 ? 'dn' : 'eq', arrow = dlt > 0 ? '↑' : dlt < 0 ? '↓' : '';
-    var p = prev ? Math.round(100 * Math.abs(dlt) / prev) + '%' : (dlt ? '+' + nf(dlt) : '0');
+    var r = prev ? Math.abs(dlt) / prev : 0, p = !prev ? (dlt ? '+' + nf(dlt) : '0') : r > 3 && dlt > 0 ? '×' + nf(now / prev, now / prev < 10 ? 1 : 0) : Math.round(100 * r) + '%';
     return '<span class="d ' + cls + '">' + arrow + ' ' + (unit === 'abs' ? (dlt > 0 ? '+' : '') + nf(dlt) : p) + '</span>';
   };
   var ico = function (n, cls) { return '<svg class="' + (cls || 'i') + '" viewBox="0 0 24 24">' + I[n] + '</svg>'; };
@@ -283,11 +299,12 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffd9c8"/><line x1="0" y1="0" x2="0" y2="6" stroke="' + 'var(--acc)' + '" stroke-width="3"/></pattern></defs>';
     for (var g = 0; g <= top + 1e-9; g += step) s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + short(g) + '</text>';
     pts.forEach(function (p, i) {
-      var x = L + i * bw + bw * 0.18, w = bw * 0.64, last = i === n - 1;
-      s += '<rect x="' + x + '" y="' + y(p.v) + '" width="' + w + '" height="' + Math.max(0, y(0) - y(p.v)) + '" rx="' + Math.min(4, w / 2) + '" fill="' + (last ? 'url(#hatch)' : 'var(--acc)') + '" opacity="' + (last ? 1 : 0.9) + '"/>';
-      var every = Math.ceil(n / ticks); if ((i % every === 0 && n - 1 - i >= every * 0.6) || last) s += '<text class="ax" x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + dayName(p.d) + '</text>';
+      var x = L + i * bw + bw * 0.18, w = bw * 0.64, last = i === n - 1, run = last && opt.live !== false;
+      s += '<rect x="' + x + '" y="' + y(p.v) + '" width="' + w + '" height="' + Math.max(0, y(0) - y(p.v)) + '" rx="' + Math.min(4, w / 2) + '" fill="' + (run ? 'url(#hatch)' : 'var(--acc)') + '" opacity="' + (run ? 1 : 0.9) + '"/>';
+      var every = Math.ceil(n / ticks); if ((i % every === 0 && n - 1 - i >= every * 0.6) || last) s += '<text class="ax" x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + (p.l || dayName(p.d)) + '</text>';
     });
-    if (opt.line) {
+    if (opt.line && n === 1) { s += '<circle cx="' + (L + bw / 2) + '" cy="' + y(pts[0].v2 || 0) + '" r="4" fill="#fff" stroke="var(--blue)" stroke-width="2"/>'; }
+    if (opt.line && n > 1) {
       var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + (L + i * bw + bw / 2).toFixed(1) + ' ' + y(p.v2 || 0).toFixed(1); }).join(' ');
       s += '<path d="' + path + '" fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linejoin="round"/>';
       pts.forEach(function (p, i) { s += '<circle cx="' + (L + i * bw + bw / 2) + '" cy="' + y(p.v2 || 0) + '" r="2.6" fill="#fff" stroke="var(--blue)" stroke-width="1.6"/>'; });
@@ -299,7 +316,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
       var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width, i = Math.floor((sx - L) / bw);
       if (i < 0 || i >= n) { tip.classList.add('hide'); return; }
       var p = pts[i];
-      tip.innerHTML = '<b>' + dayName(p.d) + '</b><br>' + opt.lab + ': ' + nf(p.v, opt.dec || 0) + (opt.line ? '<br>' + opt.lab2 + ': ' + nf(p.v2) : '');
+      tip.innerHTML = '<b>' + (p.t || dayName(p.d)) + '</b><br>' + opt.lab + ': ' + nf(p.v, opt.dec || 0) + (opt.line ? '<br>' + opt.lab2 + ': ' + nf(p.v2) : '');
       tip.style.left = ((L + i * bw + bw / 2) * r.width / W) + 'px';
       tip.style.top = (y(Math.max(p.v, p.v2 || 0)) * r.height / H - 6) + 'px';
       tip.classList.remove('hide');
@@ -374,66 +391,131 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
   }
   function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
 
-  R.audience = function () {
-    var u = D.users, a = D.active;
-    var h = '<div class="g g4">' + kpi('Усього акаунтів', 'users', nf(u.all), 'з першого дня') + kpi('Гостей', 'users', nf(u.guests), pct(u.guests, u.all) + '% усіх') +
-      kpi('Google', 'users', nf(u.google), pct(u.google, u.all) + '% усіх') + kpi('Apple', 'users', nf(u.apple), pct(u.apple, u.all) + '% усіх') + '</div>';
-    h += '<div class="g g21">' + card('Нові гравці по днях', 'users', '<div class="chart" id="ch"></div>') +
-      card('Активність', 'home', list([['Сьогодні (DAU)', nf(a.dau)], ['7 днів (WAU)', nf(a.wau)], ['30 днів (MAU)', nf(a.mau)], ['Попередні 30 днів', nf(a.mau_prev)],
-        ['Липкість DAU / MAU', Math.round(100 * avg(D.series.slice(0, -1).map(function (s) { return s.dau; })) / (a.mau || 1)) + '%']]) +
-        '<p class="note">Липкість — яка частка місячних гравців заходить щодня. Для ігор добре — від 20%.</p>') + '</div>';
-    var langs = D.langs || {}, ls = Object.keys(langs).map(function (k) { return { k: LANG[k] || k, v: langs[k], t: nf(langs[k]) }; }).sort(function (x, y) { return y.v - x.v; });
+  /* ---------- period pages (sf_admin_range) ---------- */
+  var PERS = [['today', 'Сьогодні', 0, 0], ['yday', 'Учора', 1, 1], ['7', '7 днів', 6, 0], ['14', '14 днів', 13, 0], ['30', '30 днів', 29, 0],
+    ['90', '3 місяці', 89, 0], ['180', '6 місяців', 179, 0], ['365', 'Рік', 364, 0]];
+  var per = '30'; try { per = localStorage.getItem('sf-admin-per') || '30'; } catch (e) {}
+  if (!PERS.some(function (p) { return p[0] === per; })) per = '30';
+  var RD = {}, rdBusy = {};
+  function addDays(d, n) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function perDates() { var p = PERS.filter(function (x) { return x[0] === per; })[0], t = fmtDay(new Date()); return [addDays(t, -p[2]), addDays(t, -p[3])]; }
+  function perLabel() { return PERS.filter(function (x) { return x[0] === per; })[0][1]; }
+  function perBar(x) {
+    var range = x ? (x.from === x.to ? longDay(x.from) : longDay(x.from) + ' – ' + longDay(x.to)) : '';
+    return '<div class="perbar"><div class="seg seg--per" id="per">' + PERS.map(function (p) { return '<button data-p="' + p[0] + '"' + (p[0] === per ? ' class="on"' : '') + '>' + p[1] + '</button>'; }).join('') +
+      '</div><span class="perbar__d">' + range + '</span></div>';
+  }
+  function longDay(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: d.slice(0, 4) === fmtDay(new Date()).slice(0, 4) ? undefined : 'numeric', timeZone: 'UTC' }); }
+  function withRange(draw) {
+    var dd = perDates(), key = dd.join('_'), x = RD[key];
+    if (x) { draw(x); bindPer(); return; }
+    $('view').innerHTML = perBar(null) + '<div class="card"><div class="empty">Рахую…</div></div>'; bindPer();
+    if (rdBusy[key]) return; rdBusy[key] = 1;
+    var p = window.SF_DEMO ? Promise.resolve({ data: demoRange(dd) }) : sb.rpc('sf_admin_range', { p_from: dd[0], p_to: dd[1] });
+    p.then(function (r) {
+      rdBusy[key] = 0; if (r.error) throw r.error;
+      RD[key] = r.data; if (perDates().join('_') === key && R[page] && PERP[page]) R[page]();
+    }).catch(function (e) { rdBusy[key] = 0; fail(e); });
+  }
+  function bindPer() {
+    var el = $('per'); if (!el) return;
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || b.dataset.p === per) return;
+      per = b.dataset.p; try { localStorage.setItem('sf-admin-per', per); } catch (er) {} R[page]();
+    });
+    var on = el.querySelector('.on'); if (on) el.scrollLeft = on.offsetLeft - 40;
+  }
+  var PERP = { audience: 1, retention: 1, time: 1, fish: 1, econ: 1 };
+  function prevTxt(x) { return x.days === 1 ? (per === 'today' ? 'учора за весь день' : 'позавчора') : 'попередні ' + x.days + ' ' + dWord(x.days); }
+  function dWord(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? 'дні' : 'днів'; }
+  function cmp(now, prev, x, d) { return (per === 'today' ? '' : delta(now, prev) + ' ') + prevTxt(x) + ' — ' + nf(prev, d || 0); }
+  function seriesPts(x, key, key2) {
+    var ser = x.series, i0 = 0;
+    while (x.g === 'week' && i0 < ser.length - 1 && !ser[i0].act && !ser[i0].new && !ser[i0].fish && !ser[i0].in && !ser[i0].out) i0++;
+    return ser.slice(i0).map(function (s) {
+      var lab, tl;
+      if (x.g === 'hour') { lab = s.k.slice(11) + ':00'; tl = lab; }
+      else if (x.g === 'week') { lab = dayName(s.k); tl = 'тиждень з ' + dayName(s.k); }
+      else { lab = dayName(s.k); tl = lab; }
+      return { d: s.k, l: lab, t: tl, v: s[key] == null ? 0 : s[key], v2: key2 ? s[key2] || 0 : 0 };
+    });
+  }
+  function liveOf(x) { return x.to === x.today; }
+  function gWord(x) { return x.g === 'hour' ? 'по годинах' : x.g === 'week' ? 'по тижнях' : 'по днях'; }
+
+  R.audience = function () { withRange(function (x) {
+    var a = x.aud;
+    var h = perBar(x) + '<div class="g g4">' +
+      kpi('Грали', 'users', nf(a.active), cmp(a.active, a.active_prev, x)) +
+      kpi('Середньо за день', 'users', nf(a.dau_avg, a.dau_avg < 10 ? 1 : 0), cmp(a.dau_avg, a.dau_avg_prev, x, 1)) +
+      kpi('Нових', 'users', nf(a.new), cmp(a.new, a.new_prev, x)) +
+      kpi('Повернулись', 'ret', nf(a.returning), 'грали, а прийшли раніше') + '</div>';
+    h += '<div class="g g21">' + (x.g === 'hour' ? card('Нові гравці по годинах', 'users', '<div class="chart" id="ch"></div>')
+        : card('Гравці ' + gWord(x), 'users', '<div class="chart" id="ch"></div><div class="legend" style="margin-top:10px"><span><i style="background:var(--acc)"></i>' + (x.g === 'week' ? 'Гравців за тиждень' : 'Гравців за день') + '</span><span><i style="background:var(--blue)"></i>Нові</span></div>')) +
+      card('Нові за типом входу', 'users', split([[a.new_guest, '#f5b74a', 'Гості'], [a.new_google, 'var(--blue)', 'Google'], [a.new_apple, '#2c3038', 'Apple']]) +
+        list([['Усього нових', nf(a.new)], ['Усього акаунтів зараз', nf(D.users.all)]])) + '</div>';
+    var langs = a.langs || {}, ls = Object.keys(langs).map(function (k) { return { k: LANG[k] || k, v: langs[k], t: nf(langs[k]) }; }).sort(function (p, q) { return q.v - p.v; });
     h += '<div class="g g3">' + card('Мова гри', 'users', hbars(ls, 'b')) +
-      card('Країна змагань', 'users', hbars((D.countries || []).map(function (c) { return { k: c.cc.toUpperCase(), v: c.n, t: nf(c.n) }; }), 'b')) +
-      card('Версії гри, 7 днів', 'list', hbars((D.versions || []).map(function (v) { return { k: v.v || '—', v: v.n, t: nf(v.n) }; }))) + '</div>';
-    h += card('Android / iOS', 'users', '<div class="empty">Гра поки не надсилає платформу. З’явиться після оновлення гри (SQL 099 + нова версія).</div>');
+      card('Версії гри', 'list', hbars((a.versions || []).map(function (v) { return { k: v.v || 'без гаманця', v: v.n, t: nf(v.n) }; }))) +
+      card('Пуші увімкнено', 'users', list([['iPhone', nf(a.ios_push) + ' <small>' + pct(a.ios_push, a.active) + '% тих, хто грав</small>'], ['Android', nf(a.android_push) + ' <small>пуші на Android ще не підключені</small>']]) +
+        '<p class="note">Точна частка Android / iOS з’явиться, коли гра почне надсилати платформу (SQL 099).</p>') + '</div>';
     $('view').innerHTML = h;
-    barChart($('ch'), D.series.map(function (s) { return { d: s.d, v: s.new }; }), { lab: 'Нових' });
-  };
+    if (x.g === 'hour') barChart($('ch'), seriesPts(x, 'new'), { lab: 'Нових', live: liveOf(x) });
+    else barChart($('ch'), seriesPts(x, 'act', 'new'), { lab: 'Гравців', lab2: 'Нових', line: true, live: liveOf(x) });
+  }); };
 
-  R.retention = function () {
-    var rt = D.retention || {};
-    var h = '<div class="g g3">' + ['d1', 'd7', 'd30'].map(function (k, i) {
-      return kpi('Повернулись через ' + ['1 день', '7 днів', '30 днів'][i], 'ret', rt[k] ? rt[k].pct + '%' : '—', rt[k] ? 'з ' + nf(rt[k].n) + ' новачків' : 'ще мало даних');
-    }).join('') + '</div>';
-    h += '<div class="g g2">' + card('Шлях новачка', 'list', funnel() + '<p class="note">Відсоток — від усіх, хто відкрив гру. Найбільша втрата — між першим запуском і першою рибою.</p>') +
+  R.retention = function () { withRange(function (x) {
+    var rt = x.retention, d = rt.d || {};
+    var h = perBar(x) + '<div class="g g4">' + kpi('Новачків за період', 'users', nf(rt.cohort), 'прийшли ' + (x.days === 1 ? (per === 'today' ? 'сьогодні' : 'учора') : 'за ' + perLabel().toLowerCase())) +
+      ['d1', 'd7', 'd30'].map(function (k, i) {
+        return kpi('Повернулись через ' + ['1 день', '7 днів', '30 днів'][i], 'ret', d[k] ? d[k].pct + '%' : '—', d[k] ? 'з ' + nf(d[k].n) + ' новачків, у яких цей день уже минув' : 'цей день у новачків ще не настав');
+      }).join('') + '</div>';
+    var f = rt, base = f.cohort || 1;
+    var fun = '<div class="fun">' + [['Прийшли', f.cohort], ['Спіймали першу рибу', f.fish1], ['Грали 2 дні й більше', f.days2], ['Дійшли до 5 рівня', f.lvl5], ['Дійшли до 10 рівня', f.lvl10], ['Увійшли через Google / Apple', f.linked]].map(function (r) {
+      return '<div class="fun__r"><span>' + r[0] + '</span><span><b>' + nf(r[1]) + '</b><small>' + pct(r[1], base) + '%</small></span><span class="bar"><i style="width:' + pct(r[1], base) + '%"></i></span></div>'; }).join('') + '</div>';
+    h += '<div class="g g2">' + card('Шлях новачків цього періоду', 'list', rt.cohort ? fun + '<p class="note">Рівень і вхід — стан на зараз.</p>' : '<div class="empty">За цей період новачків немає</div>') +
       card('Як читати', 'ret', list([['1 день', 'чи сподобався перший вечір'], ['7 днів', 'чи стала звичкою'], ['30 днів', 'чи лишились надовго']]) +
-        '<p class="note">Орієнтири для мобільних ігор: 1 день — 25–40%, 7 днів — 10–15%, 30 днів — 3–8%. Гостьові акаунти, які лише глянули гру, тягнуть число вниз.</p>') + '</div>';
+        '<p class="note">Орієнтири для мобільних ігор: 1 день — 25–40%, 7 днів — 10–15%, 30 днів — 3–8%. Гості, які лише глянули гру, тягнуть число вниз.</p>') + '</div>';
     $('view').innerHTML = h;
-  };
+  }); };
 
-  R.time = function () {
-    var t = D.time;
-    var h = '<div class="g g4">' + kpi('Середньо сьогодні', 'time', mins(t.avg_today_min), 'на гравця') + kpi('Медіана сьогодні', 'time', mins(t.med_today_min), 'половина грає менше') +
-      kpi('Середньо за 7 днів', 'time', mins(t.avg_7d_min), 'на гравця за день') + kpi('На воді', 'fish', (t.water_share == null ? '—' : t.water_share + '%'), 'часу сьогодні — з вудкою') + '</div>';
-    h += '<div class="g">' + card('Хвилин на гравця по днях', 'time', '<div class="chart" id="ch"></div>') + '</div>';
-    var tl = function (a) { return a && a.length ? list(a.map(function (x, i) { return [(i + 1) + '. ' + nick(x.nick), hm(x.s)]; })) : '<div class="empty">Сьогодні ще ніхто</div>'; };
-    h += '<div class="g g3">' + card('Найдовше сьогодні', 'time', tl(t.top_today)) + card('Найкоротше сьогодні', 'time', tl(t.low_today)) + card('Найбільше за весь час', 'time', tl(t.top_all)) + '</div>';
+  R.time = function () { withRange(function (x) {
+    var t = x.time;
+    var h = perBar(x) + '<div class="g g4">' + kpi('Середньо за день', 'time', mins(t.avg_min), (per === 'today' ? '' : delta(t.avg_min || 0, t.avg_prev_min) + ' ') + prevTxt(x) + ' — ' + mins(t.avg_prev_min)) +
+      kpi('Медіана', 'time', mins(t.med_min), 'половина грає менше за день') +
+      kpi('На гравця за період', 'time', mins(t.per_user_min), 'у середньому ' + nf(t.days_per_user, 1) + ' ' + dWord(Math.round(t.days_per_user || 0)) + ' у грі') +
+      kpi('На воді', 'fish', t.water_share == null ? '—' : t.water_share + '%', 'усього ' + nf(t.total_h) + ' год у грі') + '</div>';
+    if (x.g !== 'hour') h += '<div class="g">' + card('Хвилин на гравця за день, ' + gWord(x), 'time', '<div class="chart" id="ch"></div>') + '</div>';
+    var tl = function (a, rank) { return a && a.length ? list(a.map(function (y, i) { return [(i + 1) + '. ' + nick(y.nick), hm(y.s) + (x.days > 1 ? ' <small>' + y.d + ' ' + dWord(y.d) + '</small>' : '')]; })) : '<div class="empty">Ще ніхто не грав</div>'; };
+    h += '<div class="g g2">' + card('Найбільше за період', 'time', tl(t.top)) + card('Найменше за період', 'time', tl(t.low)) + '</div>';
     $('view').innerHTML = h;
-    barChart($('ch'), D.series.map(function (s) { return { d: s.d, v: s.min }; }), { lab: 'Хвилин', dec: 1 });
-  };
+    if (x.g !== 'hour') barChart($('ch'), seriesPts(x, 'min'), { lab: 'Хвилин', dec: 1, live: liveOf(x) });
+  }); };
 
-  R.fish = function () {
-    var f = D.fish;
-    var h = '<div class="g g4">' + kpi('Ловили сьогодні', 'users', nf(f.anglers), 'гравців') + kpi('Риб сьогодні', 'fish', nf(f.n), 'учора за весь день — ' + nf(f.n_yday)) +
-      kpi('Кг сьогодні', 'fish', nf(f.kg, 1), 'учора за весь день — ' + nf(f.kg_yday, 1)) + kpi('За весь час', 'fish', nf(f.all_n), nf(f.all_kg) + ' кг') + '</div>';
-    h += '<div class="g g2">' + card('Риб по днях', 'fish', '<div class="chart" id="ch1"></div>') + card('Кг по днях', 'fish', '<div class="chart" id="ch2"></div>') + '</div>';
-    h += '<div class="g g2">' + card('Види, 7 днів', 'fish', hbars((f.species || []).map(function (s) { return { k: spName(s.sp), v: s.n, t: nf(s.n) + ' · ' + nf(s.kg) + ' кг' }; }))) +
-      card('Водойми, 7 днів', 'fish', hbars((f.lakes || []).map(function (l) { return { k: lkName(l.lake), v: l.n, t: nf(l.n) + ' · ' + nf(l.p) + ' гр.' }; }), 'b')) + '</div>';
+  R.fish = function () { withRange(function (x) {
+    var f = x.fish;
+    var h = perBar(x) + '<div class="g g4">' + kpi('Ловили', 'users', nf(f.anglers), 'гравців') + kpi('Риб', 'fish', nf(f.n), cmp(f.n, f.n_prev, x)) +
+      kpi('Кілограмів', 'fish', nf(f.kg, f.kg < 100 ? 1 : 0), cmp(f.kg, f.kg_prev, x)) + kpi('Риб на рибалку', 'fish', f.anglers ? nf(f.n / f.anglers, 0) : '—', f.anglers ? nf(f.kg / f.anglers, 1) + ' кг на кожного' : '') + '</div>';
+    h += '<div class="g g2">' + card('Риб ' + gWord(x), 'fish', '<div class="chart" id="ch1"></div>') + card('Кг ' + gWord(x), 'fish', '<div class="chart" id="ch2"></div>') + '</div>';
+    h += '<div class="g g3">' + card('Види', 'fish', hbars((f.species || []).map(function (s) { return { k: spName(s.sp), v: s.n, t: nf(s.n) + ' · ' + nf(s.kg) + ' кг' }; }))) +
+      card('Водойми', 'fish', hbars((f.lakes || []).map(function (l) { return { k: lkName(l.lake), v: l.n, t: nf(l.n) + ' · ' + nf(l.p) + ' гр.' }; }), 'b')) +
+      card('Найбільші риби', 'fish', f.big && f.big.length ? list(f.big.map(function (b) { return [esc(spName(b.sp)) + ' <small style="color:var(--mute)">' + esc(lkName(b.lake)) + ' · ' + nick(b.nick) + '</small>', nf(b.kg, 2) + ' кг']; })) : '<div class="empty">Риби ще немає</div>') + '</div>';
     $('view').innerHTML = h;
-    barChart($('ch1'), D.series.map(function (s) { return { d: s.d, v: s.fish }; }), { lab: 'Риб', h: 220, ticks: 5 });
-    barChart($('ch2'), D.series.map(function (s) { return { d: s.d, v: s.kg }; }), { lab: 'Кг', dec: 1, h: 220, ticks: 5 });
-  };
+    barChart($('ch1'), seriesPts(x, 'fish'), { lab: 'Риб', h: 220, live: liveOf(x) });
+    barChart($('ch2'), seriesPts(x, 'kg'), { lab: 'Кг', dec: 1, h: 220, live: liveOf(x) });
+  }); };
 
-  R.econ = function () {
-    var e = D.econ, by = e.by_k || [];
-    var h = '<div class="g g4">' + kpi('Луска в гравців', 'coin', nf(e.bal), 'на рахунках зараз') + kpi('Зароблено сьогодні', 'coin', nf(e.in_today), 'за 7 днів ' + nf(e.in_7d)) +
-      kpi('Витрачено сьогодні', 'coin', nf(e.out_today), 'за 7 днів ' + nf(e.out_7d)) + kpi('Баланс 7 днів', 'coin', (e.in_7d - e.out_7d > 0 ? '+' : '') + nf(e.in_7d - e.out_7d), e.in_7d >= e.out_7d ? 'Луски стає більше' : 'гравці витрачають більше, ніж заробляють') + '</div>';
-    var ins = by.filter(function (x) { return x.s > 0; }).map(function (x) { return { k: OPS[x.k] || x.k, v: x.s, t: '+' + nf(x.s) }; });
-    var outs = by.filter(function (x) { return x.s < 0; }).map(function (x) { return { k: OPS[x.k] || x.k, v: -x.s, t: '−' + nf(-x.s), c: 'n' }; });
-    h += '<div class="g g2">' + card('Звідки Луска, 7 днів', 'coin', hbars(ins, 'b')) + card('Куди йде Луска, 7 днів', 'coin', hbars(outs)) + '</div>';
+  R.econ = function () { withRange(function (x) {
+    var e = x.econ, by = e.by_k || [], net = e.in - e.out;
+    var h = perBar(x) + '<div class="g g4">' + kpi('Луска в гравців', 'coin', nf(e.bal), 'на рахунках зараз') + kpi('Зароблено', 'coin', nf(e.in), cmp(e.in, e.in_prev, x)) +
+      kpi('Витрачено', 'coin', nf(e.out), cmp(e.out, e.out_prev, x)) + kpi('Різниця', 'coin', (net > 0 ? '+' : '') + nf(net), net >= 0 ? 'Луски стає більше' : 'гравці витрачають більше, ніж заробляють · платили ' + nf(e.spenders)) + '</div>';
+    h += '<div class="g">' + card('Зароблено і витрачено ' + gWord(x), 'coin', '<div class="chart" id="ch"></div><div class="legend" style="margin-top:10px"><span><i style="background:var(--acc)"></i>Витрачено</span><span><i style="background:var(--blue)"></i>Зароблено</span></div>') + '</div>';
+    var ins = by.filter(function (y) { return y.s > 0; }).map(function (y) { return { k: OPS[y.k] || y.k, v: y.s, t: '+' + nf(y.s) }; });
+    var outs = by.filter(function (y) { return y.s < 0; }).map(function (y) { return { k: OPS[y.k] || y.k, v: -y.s, t: '−' + nf(-y.s), c: 'n' }; });
+    h += '<div class="g g2">' + card('Звідки Луска', 'coin', hbars(ins, 'b')) + card('Куди йде Луска', 'coin', hbars(outs)) + '</div>';
     $('view').innerHTML = h;
-  };
+    barChart($('ch'), seriesPts(x, 'out', 'in'), { lab: 'Витрачено', lab2: 'Зароблено', line: true, live: liveOf(x) });
+  }); };
 
   R.health = function () {
     var x = D.health, ep = x.err_plat || {};
@@ -447,7 +529,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
   R.players = function () {
     if (!PL) { $('view').innerHTML = '<div class="card"><div class="empty">Завантажую гравців…</div></div>'; loadPlayers(); return; }
     var h = '<div class="tools"><label class="search">' + ico('search', '') + '<input id="q" placeholder="Нік, email, ім’я" value="' + esc(pq.q) + '"></label>' +
-      '<div class="seg" id="kind">' + [['all', 'Усі'], ['acct', 'З акаунтом'], ['guest', 'Гості']].map(function (k) { return '<button data-k="' + k[0] + '"' + (pq.kind === k[0] ? ' class="on"' : '') + '>' + k[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" id="kind">' + [['all', 'Усі'], ['acct', 'З акаунтом'], ['guest', 'Гості'], ['push', 'З пушами']].map(function (k) { return '<button data-k="' + k[0] + '"' + (pq.kind === k[0] ? ' class="on"' : '') + '>' + k[1] + '</button>'; }).join('') + '</div>' +
       '<select id="sort">' + [['last_day', 'Останні в грі'], ['lvl', 'Рівень'], ['bal', 'Луска'], ['play_s', 'Час у грі'], ['fish_kg', 'Кг риби'], ['created', 'Нові акаунти']].map(function (s) { return '<option value="' + s[0] + '"' + (pq.sort === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select>' +
       '<button class="btn" id="csv">CSV</button></div><div class="card"><div class="card__hd"><h3>' + ico('list') + '<span id="cnt"></span></h3></div><div id="plist"></div></div>';
     $('view').innerHTML = h;
@@ -462,6 +544,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
     var a = PL.filter(function (p) {
       if (pq.kind === 'guest' && p.kind !== 'guest') return false;
       if (pq.kind === 'acct' && p.kind === 'guest') return false;
+      if (pq.kind === 'push' && !p.push) return false;
       if (!q) return true;
       return [p.nick, p.tag, p.email, p.name].join(' ').toLowerCase().indexOf(q) >= 0;
     });
@@ -472,16 +555,17 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
     var a = filtered(), shown = a.slice(0, pq.n);
     $('cnt').textContent = 'Гравців: ' + nf(a.length);
     var tag = function (p) { var k = KIND[p.kind] || [p.kind, 'a']; return '<span class="tag ' + k[1] + '">' + k[0] + '</span>' + (p.sus ? ' <span class="tag sus">підозра</span>' : ''); };
+    var pushT = function (p) { return p.push ? '<span class="tag push">' + esc(p.push.split(',').map(function (s) { return s === 'ios' ? 'iOS' : s === 'android' ? 'Android' : s; }).join(' + ')) + '</span>' : '<span class="tag off">вимк.</span>'; };
     var nk = function (p) { return (p.nick ? esc(p.nick) : '—') + (p.tag != null ? '<span style="color:var(--soft)">#' + String(p.tag).padStart(4, '0') + '</span>' : ''); };
-    var cols = [['nick', 'Гравець'], ['email', 'Email'], ['kind', 'Вхід'], ['lvl', 'Рівень', 1], ['bal', 'Луска', 1], ['xp', 'Досвід', 1], ['play_s', 'Час', 1], ['fish_kg', 'Риба', 1], ['days', 'Днів', 1], ['last_day', 'Остання гра'], ['lang', 'Мова'], ['ver', 'Версія']];
+    var cols = [['nick', 'Гравець'], ['email', 'Email'], ['kind', 'Вхід'], ['push', 'Пуші'], ['lvl', 'Рівень', 1], ['bal', 'Луска', 1], ['xp', 'Досвід', 1], ['play_s', 'Час', 1], ['fish_kg', 'Риба', 1], ['days', 'Днів', 1], ['last_day', 'Остання гра'], ['lang', 'Мова'], ['ver', 'Версія']];
     var t = '<div class="tblwrap"><table class="tbl"><thead><tr>' + cols.map(function (c) { return '<th data-k="' + c[0] + '" class="' + (c[2] ? 'r ' : '') + (pq.sort === c[0] ? 'on' : '') + '">' + c[1] + (pq.sort === c[0] ? (pq.dir < 0 ? ' ↓' : ' ↑') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       shown.map(function (p) {
-        return '<tr><td class="who"><b>' + nk(p) + '</b><span>' + esc(p.name || '') + '</span></td><td>' + (p.email ? esc(p.email) : '<span style="color:var(--soft)">—</span>') + '</td><td>' + tag(p) + '</td>' +
+        return '<tr><td class="who"><b>' + nk(p) + '</b><span>' + esc(p.name || '') + '</span></td><td>' + (p.email ? esc(p.email) : '<span style="color:var(--soft)">—</span>') + '</td><td>' + tag(p) + '</td><td>' + pushT(p) + '</td>' +
           '<td class="r">' + nf(p.lvl) + '</td><td class="r">' + nf(p.bal) + '</td><td class="r">' + nf(p.xp) + '</td><td class="r">' + (p.play_s ? hm(p.play_s) : '—') + '</td>' +
           '<td class="r">' + (p.fish_n ? nf(p.fish_n) + ' · ' + nf(p.fish_kg) + ' кг' : '—') + '</td><td class="r">' + nf(p.days) + '</td><td>' + ago(p.last_day) + '</td><td>' + esc(p.lang || '—') + '</td><td>' + esc(p.ver || '—') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     var c = '<div class="pcards">' + shown.map(function (p) {
-      return '<div class="pc"><div class="pc__top"><div><b>' + nk(p) + '</b><div class="pc__mail">' + esc([p.name, p.email].filter(Boolean).join(' · ') || 'без email') + '</div></div>' + tag(p) + '</div>' +
+      return '<div class="pc"><div class="pc__top"><div><b>' + nk(p) + '</b><div class="pc__mail">' + esc([p.name, p.email].filter(Boolean).join(' · ') || 'без email') + '</div></div><div class="pc__tags">' + tag(p) + (p.push ? pushT(p) : '') + '</div></div>' +
         '<div class="pc__nums"><div><b>' + nf(p.lvl) + '</b>рівень</div><div><b>' + nf(p.bal) + '</b>Луска</div><div><b>' + (p.play_s ? hm(p.play_s).replace(' год ', ':').replace(' хв', '') : '—') + '</b>' + (p.play_s >= 3600 ? 'год:хв' : 'у грі') + '</div><div><b>' + ago(p.last_day, 1) + '</b>остання гра</div></div></div>';
     }).join('') + '</div>';
     $('plist').innerHTML = (a.length ? t + c : '<div class="empty">Нікого не знайдено</div>') + (a.length > pq.n ? '<button class="btn more" id="more">Показати ще ' + Math.min(60, a.length - pq.n) + '</button>' : '');
@@ -490,7 +574,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
     var m = $('more'); if (m) m.addEventListener('click', function () { pq.n += 60; drawPlayers(); });
   }
   function csv() {
-    var cols = ['nick', 'tag', 'name', 'email', 'kind', 'lvl', 'bal', 'xp', 'karma', 'play_s', 'water_s', 'fish_n', 'fish_kg', 'days', 'last_day', 'created', 'lang', 'cc', 'ver'];
+    var cols = ['nick', 'tag', 'name', 'email', 'kind', 'push', 'lvl', 'bal', 'xp', 'karma', 'play_s', 'water_s', 'fish_n', 'fish_kg', 'days', 'last_day', 'created', 'lang', 'cc', 'ver'];
     var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var txt = '﻿' + cols.join(',') + '\n' + filtered().map(function (p) { return cols.map(function (c) { return q(p[c]); }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = 'spinfish-players-' + fmtDay(new Date()) + '.csv'; a.click();
@@ -517,7 +601,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
   }
   var lastLoad = 0;
   async function load() {
-    $('ref').classList.add('busy');
+    $('ref').classList.add('busy'); var t0 = Date.now(); RD = {};
     try {
       var r = window.SF_DEMO ? { data: window.SF_DEMO.dash } : await sb.rpc('sf_admin_dash');
       if (r.error) throw r.error;
@@ -527,7 +611,7 @@ select { font: inherit; font-size: 14px; border: 1px solid var(--line); backgrou
       $('upd').textContent = 'о ' + at; $('upd2').textContent = 'Оновлено о ' + at;
       R[page]();
     } catch (e) { fail(e); }
-    $('ref').classList.remove('busy');
+    setTimeout(function () { $('ref').classList.remove('busy'); }, Math.max(0, 700 - (Date.now() - t0)));
   }
   async function loadPlayers() {
     try {
