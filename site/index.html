@@ -16,14 +16,14 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261203b">
+<link rel="stylesheet" href="/assets/site.css?v=20261204a">
 <meta property="og:title" content="Spin Fish — гра риболовля, симулятор спінінгу на телефон">
 <meta property="og:description" content="Безкоштовна гра риболовля для iPhone і Android: симулятор спінінгу — щука, судак, окунь і сом на Дніпрі, Дністрі, в Карпатах, на Чорному морі й 33 водоймах Європи.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spin Fish">
 <meta property="og:url" content="https://spinfish.app/">
 <meta property="og:locale" content="uk_UA">
-<meta property="og:image" content="https://spinfish.app/assets/og.jpg?v=20261203b">
+<meta property="og:image" content="https://spinfish.app/assets/og.jpg?v=20261204a">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -65,7 +65,7 @@
     <p class="stx__sub">Статистика наживо</p>
     <div class="stx__grid" data-stats>
       <div class="stx__fish"><img src="/assets/fish/catfish.webp" alt="" width="516" height="165" loading="lazy"><div><p class="stx__k">Найбільша риба</p><p class="stx__sp">Сом · 26,096 кг</p><p class="stx__at">147 см · Дніпро</p></div></div>
-      <ul class="stx__tiles"><li><b data-k="kg" data-v="21389">21 389</b><span>кг риби</span></li><li><b data-k="n" data-v="15435">15 435</b><span>риб витягнуто</span></li><li><b data-k="water_m" data-v="21630" data-t="hm">360<small>год</small> 30<small>хв</small></b><span>на воді</span></li><li><b data-k="battles" data-v="146">146</b><span>батлів зіграно</span></li></ul>
+      <ul class="stx__tiles"><li><b data-k="kg" data-v="21389">21 389</b><span>кг риби</span></li><li><b data-k="n" data-v="15435">15 435</b><span>риб впіймано</span></li><li><b data-k="water_m" data-v="21630" data-t="hm">360<small>год</small> 30<small>хв</small></b><span>на воді</span></li><li><b data-k="battles" data-v="146">146</b><span>батлів зіграно</span></li></ul>
     </div>
   </div>
 </section>
@@ -261,8 +261,8 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261203b" defer></script>
-<script src="/assets/stats.js?v=20261203b" defer></script>
+<script src="/assets/hero-water.js?v=20261204a" defer></script>
+<script src="/assets/stats.js?v=20261204a" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>

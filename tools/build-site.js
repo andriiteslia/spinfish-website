@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261203b';                      // cache-busting for site.css
+const V = '20261204a';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -152,7 +152,11 @@ fs.writeFileSync(path.join(OUT, '_headers'), `/*
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-`);
+/0rf4cicfxqj1k5ui16q1u0ut/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+`);   // the second block — the owner's hidden dashboard (e33ce4b): never indexed, no referrer, never cached
 // 23.11 (076): «Запросити друга» — spinfish.app/i/<code> (and /en/i/<code>) show the invite page; the code is read from the address
 fs.writeFileSync(path.join(OUT, '_redirects'), `/i/*     /i/index.html     200\n/en/i/*  /en/i/index.html  200\n`);
 // Netlify config — netlify.toml at the repo root (publish = "site", no build step)
