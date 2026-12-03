@@ -16,14 +16,14 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261203a">
+<link rel="stylesheet" href="/assets/site.css?v=20261203b">
 <meta property="og:title" content="Spin Fish — spin fishing game and simulator for your phone">
 <meta property="og:description" content="A free fishing game for iPhone and Android: a spin fishing simulator — pike, zander, perch and catfish on the Dnipro, the Dniester, the Black Sea and 33 waters across Europe.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spin Fish">
 <meta property="og:url" content="https://spinfish.app/en/">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://spinfish.app/assets/og-en.jpg?v=20261203a">
+<meta property="og:image" content="https://spinfish.app/assets/og-en.jpg?v=20261203b">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -128,7 +128,7 @@
         <ol class="ft__list">
         <li class="ft__it is-on"><button class="ft__btn" type="button" aria-expanded="true">Friends and leaderboards</button><p>Add friends and see which of them are on the water now. Invite a friend with a link — when your friend reaches level 5, you both get Scales and lures. Leaderboards for the day, the week and all time — for everyone or just your crew. And on every water — records waiting to be beaten.</p><i class="ft__bar"><b></b></i></li>
         <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Battles with friends</button><p>Challenge a friend: one Ukrainian water, 5, 10 or 15 minutes, your own tackle and lures — who catches more. Separately, whenever it suits you, or at the same time — right now, watching each other’s catch. The winner takes the Scales on the line.</p><i class="ft__bar"><b></b></i></li>
-        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Daily competition</button><p>Every day — a competition in Ukraine and in three more European countries, for everyone from level 5: a water, a format and an entry fee in Scales. Sign up until 22:30 and play the rounds whenever it suits you, 9:00 to 23:00, with the same clock and weather for all and your own tackle. Your place in each round gives points, and the top three share the pot and get lures and experience. Your history keeps all your places and prizes.</p><i class="ft__bar"><b></b></i></li>
+        <li class="ft__it"><button class="ft__btn" type="button" aria-expanded="false">Daily competition</button><p>Every day — a competition in Ukraine and in three more European countries, for everyone from level 5: a water, a format and an entry fee in Scales. Sign up until 23:25 and play the rounds whenever it suits you, 6:00 to 23:55, with the same clock and weather for all and your own tackle. Your place in each round gives points, and the top three share the pot and get lures and experience. Your history keeps all your places and prizes.</p><i class="ft__bar"><b></b></i></li>
         </ol>
       </div>
       <div class="ft__pic"><div class="ft__phone"><div class="ft__screen">
@@ -261,8 +261,8 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   matchMedia('(min-width: 761px)').addEventListener('change', function (e) { if (e.matches) set(false); }); })();</script>
-<script src="/assets/hero-water.js?v=20261203a" defer></script>
-<script src="/assets/stats.js?v=20261203a" defer></script>
+<script src="/assets/hero-water.js?v=20261203b" defer></script>
+<script src="/assets/stats.js?v=20261203b" defer></script>
 <script>(function () { var d = document.querySelector('.top .more'); if (!d) return;   // «Додатково»: closes on a tap outside and on Esc
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); })();</script>
