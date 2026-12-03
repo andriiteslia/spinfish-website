@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261202b';                      // cache-busting for site.css
+const V = '20261203a';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -142,7 +142,7 @@ fs.copyFileSync(path.join(SRC, 'site.css'), path.join(OUT, 'assets', 'site.css')
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 const pages = Object.keys(PAGES).filter((p) => !PAGES[p].noindex);
 // 1.12 (SEO): the date of the last change and both languages of every page
-const LASTMOD = '2026-12-01';   // change when the pages change
+const LASTMOD = '2026-12-03';   // change when the pages change
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${
   pages.flatMap((p) => ['uk', 'en'].map((l) => `  <url><loc>${ORIGIN}${url(l, p)}</loc><lastmod>${LASTMOD}</lastmod>${
     ['uk', 'en'].map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${url(a, p)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${url('uk', p)}"/></url>`)).join('\n')}\n</urlset>\n`);
