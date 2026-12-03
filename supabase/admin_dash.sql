@@ -22,6 +22,33 @@ begin
 end $$;
 revoke all on function public.sf_admin_check() from public, anon, authenticated;
 
+-- 4.12 (3): the device of a sign-in (auth.sessions.user_agent — Supabase keeps it for every session): k — ios (the iPhone app),
+-- android (the Android app: its WebView says «; wv)»), ios-web / android-web (a phone's browser: the test stand), web (a computer),
+-- test (HeadlessChrome: the automatic checks); os — «iOS 18.7» / «Android 12»; model — Android's model, if the phone tells it.
+create or replace function public.sf_admin_ua(p text) returns jsonb
+language sql immutable set search_path = '' as $$
+  select case when p is null then null else jsonb_build_object(
+    'k', case when p ~* 'HeadlessChrome' then 'test'
+              when p ~* 'iPhone|iPad' and p !~* 'Safari/' then 'ios'
+              when p ~* 'iPhone|iPad' then 'ios-web'
+              when p ~* 'Android' and p ~* '; wv\)' then 'android'
+              when p ~* 'Android' then 'android-web'
+              else 'web' end,
+    'os', case when p ~* 'iPhone|iPad' then 'iOS' else 'Android ' || substring(p from 'Android ([0-9]+(?:\.[0-9]+)?)') end,   -- iOS: Safari freezes «OS 18_7» in every phone's line — no real version
+    'model', case when p ~* 'Android' then nullif(nullif(trim(substring(p from 'Android [^;)]+; ([^;)]+?)(?: Build/[^;)]*)?[;)]')), 'K'), 'wv')
+                  when p ~* 'iPad' then 'iPad' when p ~* 'iPhone' then 'iPhone' end) end
+$$;
+revoke all on function public.sf_admin_ua(text) from public, anon, authenticated;
+
+-- each player's device: the latest sign-in session
+create or replace function public.sf_admin_devs() returns table (user_id uuid, k text, os text, model text)
+language sql stable security definer set search_path = '' as $$
+  select x.user_id, x.d->>'k', x.d->>'os', x.d->>'model'
+    from (select distinct on (s.user_id) s.user_id, public.sf_admin_ua(s.user_agent) d
+            from auth.sessions s order by s.user_id, coalesce(s.refreshed_at, s.updated_at, s.created_at) desc) x
+$$;
+revoke all on function public.sf_admin_devs() from public, anon, authenticated;
+
 -- the numbers: players by days, retention, time, fish, economy, errors (Kyiv days; 30-day series)
 create or replace function public.sf_admin_dash() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -49,10 +76,13 @@ begin
                where u.d0 + x.n < (select d from kd) and u.d0 >= (select d from kd) - 59) r
        group by n),
     today_time as (select p.user_id, p.play_s, p.water_s from pd p where p.day = (select d from kd) and p.play_s > 0),
-    who as (select user_id, coalesce(nullif(nick, ''), '?') || '#' || lpad(coalesce(tag, 0)::text, 4, '0') nick from public.profiles)
+    who as (select user_id, coalesce(nullif(nick, ''), '?') || '#' || lpad(coalesce(tag, 0)::text, 4, '0') nick from public.profiles),
+    dv as (select * from public.sf_admin_devs())
   select jsonb_build_object(
     'at', now(),
     'day', (select d from kd),
+    'devices', (select jsonb_object_agg(coalesce(k, '?'), n) from (select dv.k, count(*) n from dv group by dv.k) x),
+    'devices_30', (select jsonb_object_agg(coalesce(k, '?'), n) from (select dv.k, count(*) n from dv where dv.user_id in (select user_id from pd where day > (select d from kd) - 30 and play_s > 0) group by dv.k) x),
     'users', jsonb_build_object(
        'all', (select count(*) from u),
        'guests', (select count(*) from u where anon),
@@ -147,11 +177,13 @@ begin
            (select max(d.day) from public.play_days d where d.user_id = u.id) as last_day,
            (select count(*) from public.play_days d where d.user_id = u.id and d.play_s > 0) as days,
            (select string_agg(distinct t.platform, ',') from public.push_tokens t where t.user_id = u.id) as push,
+           dv.k as dev, dv.os, dv.model,
            bt.n as fish_n, round(bt.kg, 1) as fish_kg
       from auth.users u
       left join public.profiles pr on pr.user_id = u.id
       left join public.wallets w on w.user_id = u.id
-      left join public.board_tot bt on bt.user_id = u.id) x;
+      left join public.board_tot bt on bt.user_id = u.id
+      left join public.sf_admin_devs() dv on dv.user_id = u.id) x;
   return r;
 end $$;
 revoke all on function public.sf_admin_players() from public, anon;
@@ -216,7 +248,8 @@ begin
         from uc cross join (values (1), (7), (30)) x(n)
        where uc.d0 + x.n < v_today
        group by x.n),
-    ptime as (select user_id, sum(play_s) s, sum(water_s) w, count(*) d from pdc group by user_id)
+    ptime as (select user_id, sum(play_s) s, sum(water_s) w, count(*) d from pdc group by user_id),
+    dv as (select * from public.sf_admin_devs())
   select jsonb_build_object(
     'at', now(), 'from', v_from, 'to', v_to, 'days', v_n, 'g', v_g, 'pfrom', v_pf, 'pto', v_from - 1, 'today', v_today,
     'series', (select coalesce(jsonb_agg(jsonb_build_object(
@@ -237,7 +270,11 @@ begin
        'langs', (select jsonb_object_agg(coalesce(lang, '?'), n) from (select p.lang, count(*) n from act a join public.profiles p using (user_id) group by p.lang) x),
        'versions', (select jsonb_agg(x) from (select w.game_version v, count(*) n from act a join public.wallets w using (user_id) group by 1 order by 2 desc limit 8) x),
        'ios_push', (select count(distinct t.user_id) from act a join public.push_tokens t using (user_id) where t.platform = 'ios'),
-       'android_push', (select count(distinct t.user_id) from act a join public.push_tokens t using (user_id) where t.platform = 'android')),
+       'android_push', (select count(distinct t.user_id) from act a join public.push_tokens t using (user_id) where t.platform = 'android'),
+       'dev', (select jsonb_object_agg(coalesce(k, '?'), n) from (select dv.k, count(*) n from act a join dv using (user_id) group by dv.k) x),
+       'dev_new', (select jsonb_object_agg(coalesce(k, '?'), n) from (select dv.k, count(*) n from uc join dv on dv.user_id = uc.id group by dv.k) x),
+       'os', (select jsonb_agg(x) from (select dv.os, dv.k, count(*) n from act a join dv using (user_id) where dv.k in ('ios', 'android') and dv.os is not null group by 1, 2 order by 3 desc limit 10) x),
+       'models', (select jsonb_agg(x) from (select dv.model, count(*) n from act a join dv using (user_id) where dv.k = 'android' and dv.model is not null group by 1 order by 2 desc limit 10) x)),
     'retention', jsonb_build_object(
        'cohort', (select count(*) from uc),
        'd', (select jsonb_object_agg('d' || n, jsonb_build_object('pct', pct, 'n', cohort)) from ret),
