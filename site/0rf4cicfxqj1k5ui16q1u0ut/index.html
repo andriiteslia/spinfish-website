@@ -316,6 +316,7 @@ select:hover { border-color: #d3d6dc; }
     opt = opt || {};
     var W = Math.max(280, Math.round(el.clientWidth || 700)), H = opt.h || (W < 500 ? 200 : 240), L = 30, R = 6, T = 12, B = 26, n = pts.length;
     var ticks = opt.ticks || Math.max(3, Math.min(8, Math.floor(W / 95)));
+    if (opt.stack) pts.forEach(function (p) { p.v = opt.stack.reduce(function (s, k) { return s + (p.st[k[0]] || 0); }, 0); });
     var max = Math.max.apply(null, pts.map(function (p) { return Math.max(p.v, p.v2 || 0); })) || 1;
     var step = niceStep(max / 4), top = Math.ceil(max / step) * step || 1;
     var bw = (W - L - R) / n, y = function (v) { return T + (H - T - B) * (1 - v / top); };
@@ -323,6 +324,11 @@ select:hover { border-color: #d3d6dc; }
     for (var g = 0; g <= top + 1e-9; g += step) s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + short(g) + '</text>';
     pts.forEach(function (p, i) {
       var x = L + i * bw + bw * 0.18, w = bw * 0.64, last = i === n - 1, run = last && opt.live !== false;
+      if (opt.stack) {
+        var acc = 0;
+        opt.stack.forEach(function (k, j) { var v = p.st[k[0]] || 0; if (!v) return; var top = !opt.stack.slice(j + 1).some(function (q) { return p.st[q[0]]; });
+          s += '<rect x="' + x + '" y="' + y(acc + v) + '" width="' + w + '" height="' + Math.max(0, y(acc) - y(acc + v)) + '" rx="' + (top ? Math.min(3, w / 2) : 0) + '" fill="' + k[1] + '" opacity="' + (run ? 0.55 : 1) + '"/>'; acc += v; });
+      } else
       s += '<rect x="' + x + '" y="' + y(p.v) + '" width="' + w + '" height="' + Math.max(0, y(0) - y(p.v)) + '" rx="' + Math.min(4, w / 2) + '" fill="' + (run ? 'url(#hatch)' : 'var(--acc)') + '" opacity="' + (run ? 1 : 0.9) + '"/>';
       var every = Math.ceil(n / ticks); if ((i % every === 0 && n - 1 - i >= every * 0.6) || last) s += '<text class="ax" x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + (p.l || dayName(p.d)) + '</text>';
     });
@@ -339,7 +345,7 @@ select:hover { border-color: #d3d6dc; }
       var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width, i = Math.floor((sx - L) / bw);
       if (i < 0 || i >= n) { tip.classList.add('hide'); return; }
       var p = pts[i];
-      tip.innerHTML = '<b>' + (p.t || dayName(p.d)) + '</b><br>' + opt.lab + ': ' + nf(p.v, opt.dec || 0) + (opt.line ? '<br>' + opt.lab2 + ': ' + nf(p.v2) : '');
+      tip.innerHTML = '<b>' + (p.t || dayName(p.d)) + '</b><br>' + (opt.stack ? opt.stack.map(function (k) { return k[2] + ': ' + nf(p.st[k[0]] || 0); }).join('<br>') : opt.lab + ': ' + nf(p.v, opt.dec || 0)) + (opt.line ? '<br>' + opt.lab2 + ': ' + nf(p.v2) : '');
       tip.style.left = ((L + i * bw + bw / 2) * r.width / W) + 'px';
       tip.style.top = (y(Math.max(p.v, p.v2 || 0)) * r.height / H - 6) + 'px';
       tip.classList.remove('hide');
@@ -460,7 +466,7 @@ select:hover { border-color: #d3d6dc; }
       if (x.g === 'hour') { lab = s.k.slice(11) + ':00'; tl = lab; }
       else if (x.g === 'week') { lab = dayName(s.k); tl = 'тиждень з ' + dayName(s.k); }
       else { lab = dayName(s.k); tl = lab; }
-      return { d: s.k, l: lab, t: tl, v: s[key] == null ? 0 : s[key], v2: key2 ? s[key2] || 0 : 0 };
+      return { d: s.k, l: lab, t: tl, v: s[key] == null ? 0 : s[key], v2: key2 ? s[key2] || 0 : 0, st: { ios: s.ios || 0, and: s.and || 0, web: s.web || 0 } };
     });
   }
   function liveOf(x) { return x.to === x.today; }
@@ -477,6 +483,8 @@ select:hover { border-color: #d3d6dc; }
         : card('Гравці ' + gWord(x), 'users', '<div class="chart" id="ch"></div><div class="legend" style="margin-top:10px"><span><i style="background:var(--acc)"></i>' + (x.g === 'week' ? 'Гравців за тиждень' : 'Гравців за день') + '</span><span><i style="background:var(--blue)"></i>Нові</span></div>')) +
       card('Нові за типом входу', 'users', split([[a.new_guest, '#f5b74a', 'Гості'], [a.new_google, 'var(--blue)', 'Google'], [a.new_apple, '#2c3038', 'Apple']]) +
         list([['Усього нових', nf(a.new)], ['Усього акаунтів зараз', nf(D.users.all)]])) + '</div>';
+    var pl = a.plat || {};
+    if (x.g !== 'hour') h += '<div class="g">' + card('Пристрої ' + gWord(x), 'users', '<div class="chart" id="chp"></div><div class="legend" style="margin-top:10px"><span><i style="background:#2c3038"></i>iPhone ' + nf(pl.ios || 0) + '</span><span><i style="background:#3ddc84"></i>Android ' + nf(pl.android || 0) + '</span><span><i style="background:#c3c7cf"></i>Браузер ' + nf(pl.web || 0) + '</span></div>') + '</div>';
     var dv = a.dev || {}, app = (dv.ios || 0) + (dv.android || 0);
     var osl = (a.os || []).filter(function (o) { return o.k === 'android'; }).map(function (o) { return { k: o.os, v: o.n, t: nf(o.n) }; });
     var mdl = (a.models || []).map(function (o) { return { k: o.model, v: o.n, t: nf(o.n) }; });
@@ -491,6 +499,7 @@ select:hover { border-color: #d3d6dc; }
       card('Версії гри', 'list', hbars((a.versions || []).map(function (v) { return { k: v.v || 'без гаманця', v: v.n, t: nf(v.n) }; }))) +
       card('Пуші увімкнено', 'users', list([['iPhone', nf(a.ios_push) + ' <small>' + pct(a.ios_push, dv.ios || a.active) + '% iPhone, які грали</small>'], ['Android', nf(a.android_push) + ' <small>пуші на Android ще не підключені</small>']])) + '</div>';
     $('view').innerHTML = h;
+    if ($('chp')) barChart($('chp'), seriesPts(x, 'ios'), { stack: [['ios', '#2c3038', 'iPhone'], ['and', '#3ddc84', 'Android'], ['web', '#c3c7cf', 'Браузер']], live: liveOf(x) });
     if (x.g === 'hour') barChart($('ch'), seriesPts(x, 'new'), { lab: 'Нових', live: liveOf(x) });
     else barChart($('ch'), seriesPts(x, 'act', 'new'), { lab: 'Гравців', lab2: 'Нових', line: true, live: liveOf(x) });
   }); };
@@ -516,11 +525,16 @@ select:hover { border-color: #d3d6dc; }
       kpi('Медіана', 'time', mins(t.med_min), 'половина грає менше за день') +
       kpi('На гравця за період', 'time', mins(t.per_user_min), 'у середньому ' + nf(t.days_per_user, 1) + ' ' + dWord(Math.round(t.days_per_user || 0)) + ' у грі') +
       kpi('На воді', 'fish', t.water_share == null ? '—' : t.water_share + '%', 'усього ' + nf(t.total_h) + ' год у грі') + '</div>';
-    if (x.g !== 'hour') h += '<div class="g">' + card('Хвилин на гравця за день, ' + gWord(x), 'time', '<div class="chart" id="ch"></div>') + '</div>';
+    var noS = !t.ses_users, wait = 'з’явиться, коли гравці оновлять гру (20261204d і новіші)';
+    h += '<div class="g g3">' + kpi('Сесій на гравця за день', 'ret', noS ? '—' : nf(t.ses_per_day, 1), noS ? wait : (per === 'today' || t.ses_per_day_prev == null ? '' : delta(t.ses_per_day, t.ses_per_day_prev) + ' ') + 'у ' + nf(t.ses_users) + ' ' + (t.ses_users === 1 ? 'гравця' : 'гравців') + ' з новою грою') +
+      kpi('Середня сесія', 'time', noS ? '—' : mins(t.ses_min), noS ? wait : 'від відкриття гри до перерви 30+ хв') +
+      kpi('Сесій усього', 'list', noS ? '—' : nf(t.ses), noS ? wait : 'за ' + (x.days === 1 ? (per === 'today' ? 'сьогодні' : 'учора') : perLabel().toLowerCase())) + '</div>';
+    if (x.g !== 'hour') h += '<div class="g g2">' + card('Хвилин на гравця за день, ' + gWord(x), 'time', '<div class="chart" id="ch"></div>') + card('Сесій ' + gWord(x), 'ret', '<div class="chart" id="chs"></div>') + '</div>';
     var tl = function (a, rank) { return a && a.length ? list(a.map(function (y, i) { return [(i + 1) + '. ' + nick(y.nick), hm(y.s) + (x.days > 1 ? ' <small>' + y.d + ' ' + dWord(y.d) + '</small>' : '')]; })) : '<div class="empty">Ще ніхто не грав</div>'; };
     h += '<div class="g g2">' + card('Найбільше за період', 'time', tl(t.top)) + card('Найменше за період', 'time', tl(t.low)) + '</div>';
     $('view').innerHTML = h;
     if (x.g !== 'hour') barChart($('ch'), seriesPts(x, 'min'), { lab: 'Хвилин', dec: 1, live: liveOf(x) });
+    if ($('chs')) barChart($('chs'), seriesPts(x, 'ses'), { lab: 'Сесій', live: liveOf(x) });
   }); };
 
   R.fish = function () { withRange(function (x) {
@@ -632,6 +646,7 @@ select:hover { border-color: #d3d6dc; }
     'audience:Нових': 'Нові акаунти, створені за період (гості і з Google / Apple). Роботів Google Play і автотестів не рахуємо.|Добре: росте після постів, відео й оновлень у сторах.|Погано: падає — нових людей гра не бачить; потрібна реклама або сторінка в сторі.',
     'audience:Повернулись': 'Ті, хто грав у вибраний період, але прийшов у гру раніше — тобто постійні гравці, а не новачки.|Добре: більшість тих, хто грав, — повернулися; ядро гравців росте.|Погано: майже всі, хто грав, — новачки; старі не повертаються.',
     'audience:Гравці по': 'Стовпчики — скільки різних гравців грали в кожен день (або тиждень). Синя лінія — нові гравці. Заштрихований — поточний день або тиждень, ще не закінчився.|Добре: помаранчеві стовпчики ростуть швидше за синю лінію — новачки лишаються.|Погано: стовпчики повторюють синю лінію — грають лише ті, хто щойно прийшов.',
+    'audience:Пристрої по': 'Скільки гравців грали з iPhone, Android чи браузера в кожен день (або тиждень). Платформу каже сама гра (з версії 20261204d), а для старих версій — пристрій останнього входу.|Корисно, щоб бачити, як змінюється частка платформ: наприклад, після релізу в Google Play має зростати Android.|Якщо одна платформа раптом просіла — перевір, чи не зламалась гра саме на ній (Здоров’я).',
     'audience:Нові гравці по годинах': 'Нові акаунти за кожну годину вибраного дня (за Києвом). Час гри є лише по днях, тож тут тільки нові гравці.|Корисно, щоб бачити, коли приходять люди: після поста, ввечері, вночі.|Якщо нових немає годинами вдень — притоку майже немає.',
     'audience:Нові за типом входу': 'Як увійшли нові акаунти періоду: гостем, через Google чи Apple.|Добре: частка Google / Apple росте — менше людей загубить прогрес.|Погано: 95%+ гостей — більшість не прив’язує акаунт; варто частіше нагадувати про вхід (наприклад, після першого рівня).',
     'audience:Пристрої тих, хто грав': 'З якого пристрою грали в цей період: застосунок на iPhone чи Android, браузер (тестовий стенд), комп’ютер. Пристрій — з останнього входу гравця.|Корисно, щоб знати, яку платформу перевіряти першою і де розвивати рекламу.|Роботів не рахуємо: автотести, емулятори (sdk_gphone) і перевірочні телефони Google Play (OnePlus 8 Pro на Android 11, гість без жодної риби).',
@@ -646,6 +661,10 @@ select:hover { border-color: #d3d6dc; }
     'time:Медіана': 'Половина гравців грає за день менше за це число, половина — більше. Чесніше за середнє: кілька фанатів по 3 години його не задирають.|Добре: 10+ хв.|Погано: 1–3 хв — більшість закриває гру майже одразу; дивись перші хвилини гри.',
     'time:На гравця за період': 'Скільки часу один гравець провів у грі за весь вибраний період і скільки днів у середньому грав.|Добре: днів у грі багато — гра стала звичкою.|Погано: 1 день на гравця — грають один раз.',
     'time:На воді': 'Яка частка часу в грі — з вудкою на воді, а не в меню, магазині чи таблицях.|Добре: 80–95% — гравці ловлять рибу.|Погано: нижче 70% — багато часу йде на меню; можливо, щось незручно або незрозуміло.',
+    'time:Сесій на гравця за день': 'Скільки разів за день один гравець відкриває гру. Сесія — запуск гри або повернення після 30 хв і більше перерви. Рахують лише гравці з новою грою (20261204d+).|Добре: 2–3 і більше — гра стала звичкою, до неї повертаються протягом дня.|Погано: 1 — відкрили раз і забули; варто нагадувати пушами (змагання, серія).',
+    'time:Середня сесія': 'Скільки в середньому триває одна сесія: увесь час у грі за день, поділений на кількість сесій.|Добре для мобільних ігор: 5–15 хв і більше.|Погано: 1–2 хв — гравці швидко закривають гру; дивись, що відбувається на старті.',
+    'time:Сесій усього': 'Скільки разів гру відкривали (сесій) за період — від усіх гравців з новою грою.|Корисно разом з «Грали»: сесій має бути більше, ніж гравців.',
+    'time:Сесій по': 'Скільки сесій було в кожен день (або тиждень) періоду. Заштрихований — поточний.|Корисно: видно, як впливають пуші, змагання й оновлення — після них сесій більше.',
     'time:Хвилин на гравця': 'Середній час гри на одного гравця за кожен день (або тиждень) періоду.|Добре: рівно або росте.|Погано: різкий спад у якийсь день — перевір, що змінилось (оновлення, збій, свято).',
     'time:Найбільше за період': 'Гравці, які провели в грі найбільше часу за період, і скільки днів грали. Тут бувають і тестові акаунти розробника.|Корисно: це найвідданіші гравці — їм можна писати за відгуками й ідеями.',
     'time:Найменше за період': 'Гравці з найменшим часом за період (хто хоч трохи грав).|Корисно, щоб бачити тих, хто відкрив гру й одразу закрив. Якщо їх багато — щось відштовхує на старті.',

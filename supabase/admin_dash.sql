@@ -237,7 +237,7 @@ begin
                           else to_char(date_trunc('week', created_at at time zone 'Europe/Kyiv'), 'YYYY-MM-DD') end k
             from auth.users where id not in (select b.user_id from public.sf_admin_bots() b)),
     uc as (select * from u where created_at >= v_t0 and created_at < v_t1),
-    pd as (select user_id, day, play_s, water_s,
+    pd as (select user_id, day, play_s, water_s, ses, plat,   -- 4.12 (5): sessions and the platform (099)
                   case v_g when 'day' then to_char(day, 'YYYY-MM-DD') when 'week' then to_char(date_trunc('week', day::timestamp), 'YYYY-MM-DD') end k
              from public.play_days where day between v_pf and v_to and play_s > 0 and user_id not in (select b.user_id from public.sf_admin_bots() b)),
     pdc as (select * from pd where day >= v_from),
@@ -261,13 +261,20 @@ begin
        where uc.d0 + x.n < v_today
        group by x.n),
     ptime as (select user_id, sum(play_s) s, sum(water_s) w, count(*) d from pdc group by user_id),
-    dv as (select * from public.sf_admin_devs())
+    dv as (select * from public.sf_admin_devs()),
+    pp as (select pdc.user_id, pdc.k, coalesce(pdc.plat, case dv.k when 'ios' then 'ios' when 'android' then 'android' else 'web' end) pl
+             from pdc left join dv using (user_id)),   -- the day's platform: what the game said (099), else the sign-in's device
+    s_plat as (select k, count(distinct user_id) filter (where pl = 'ios') i, count(distinct user_id) filter (where pl = 'android') a,
+                      count(distinct user_id) filter (where pl = 'web') w from pp group by k),
+    s_ses as (select k, sum(ses) n from pdc group by k)
   select jsonb_build_object(
     'at', now(), 'from', v_from, 'to', v_to, 'days', v_n, 'g', v_g, 'pfrom', v_pf, 'pto', v_from - 1, 'today', v_today,
     'series', (select coalesce(jsonb_agg(jsonb_build_object(
         'k', b.k, 'act', a.n, 'min', a.m, 'new', coalesce(nw.n, 0), 'fish', coalesce(f.n, 0), 'kg', coalesce(f.kg, 0),
-        'anglers', coalesce(f.p, 0), 'in', coalesce(e.i, 0), 'out', coalesce(e.o, 0)) order by b.k), '[]'::jsonb)
-        from b left join s_act a on a.k = b.k left join s_new nw on nw.k = b.k left join s_fish f on f.k = b.k left join s_econ e on e.k = b.k),
+        'anglers', coalesce(f.p, 0), 'in', coalesce(e.i, 0), 'out', coalesce(e.o, 0),
+        'ios', pl.i, 'and', pl.a, 'web', pl.w, 'ses', ss.n) order by b.k), '[]'::jsonb)
+        from b left join s_act a on a.k = b.k left join s_new nw on nw.k = b.k left join s_fish f on f.k = b.k left join s_econ e on e.k = b.k
+               left join s_plat pl on pl.k = b.k left join s_ses ss on ss.k = b.k),
     'aud', jsonb_build_object(
        'bots', (select count(distinct p.user_id) from public.play_days p join public.sf_admin_bots() b using (user_id) where p.day between v_from and v_to and p.play_s > 0),
        'active', (select count(*) from act),
@@ -285,6 +292,8 @@ begin
        'ios_push', (select count(distinct t.user_id) from act a join public.push_tokens t using (user_id) where t.platform = 'ios'),
        'android_push', (select count(distinct t.user_id) from act a join public.push_tokens t using (user_id) where t.platform = 'android'),
        'dev', (select jsonb_object_agg(coalesce(k, '?'), n) from (select dv.k, count(*) n from act a join dv using (user_id) group by dv.k) x),
+       'plat', (select jsonb_build_object('ios', count(distinct user_id) filter (where pl = 'ios'), 'android', count(distinct user_id) filter (where pl = 'android'),
+                  'web', count(distinct user_id) filter (where pl = 'web')) from pp),
        'dev_new', (select jsonb_object_agg(coalesce(k, '?'), n) from (select dv.k, count(*) n from uc join dv on dv.user_id = uc.id group by dv.k) x),
        'os', (select jsonb_agg(x) from (select dv.os, dv.k, count(*) n from act a join dv using (user_id) where dv.k in ('ios', 'android') and dv.os is not null group by 1, 2 order by 3 desc limit 10) x),
        'models', (select jsonb_agg(x) from (select dv.model, count(*) n from act a join dv using (user_id) where dv.k = 'android' and dv.model is not null group by 1 order by 2 desc limit 10) x)),
@@ -304,6 +313,11 @@ begin
        'days_per_user', (select round(avg(d), 1) from ptime),
        'water_share', (select round(100.0 * sum(water_s) / nullif(sum(play_s), 0)) from pdc),
        'total_h', (select round(coalesce(sum(play_s), 0) / 3600.0) from pdc),
+       'ses', (select coalesce(sum(ses), 0) from pdc),
+       'ses_users', (select count(distinct user_id) from pdc where ses > 0),
+       'ses_per_day', (select round(avg(ses), 1) from pdc where ses > 0),
+       'ses_min', (select round(sum(play_s) / 60.0 / nullif(sum(ses), 0), 1) from pdc where ses > 0),
+       'ses_per_day_prev', (select round(avg(ses), 1) from pd where day < v_from and ses > 0),
        'top', (select jsonb_agg(x) from (select w.nick, t.s, t.d from ptime t left join who w using (user_id) order by t.s desc limit 10) x),
        'low', (select jsonb_agg(x) from (select w.nick, t.s, t.d from ptime t left join who w using (user_id) order by t.s asc limit 5) x)),
     'fish', jsonb_build_object(
