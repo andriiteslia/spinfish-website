@@ -154,10 +154,11 @@ select:hover { border-color: #d3d6dc; }
 .tbl .who span { color: var(--mute); font-size: 12px; }
 .tblwrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
 .tag { display: inline-block; vertical-align: middle; white-space: nowrap; line-height: 1.3; font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 999px; }
-.tag.g { background: var(--blue-bg); color: #1d4fbf; }
+.tag.gg { background: var(--blue-bg); color: #1d4fbf; }
 .tag.a { background: #eef0f3; color: #2c3038; }
 .tag.both { background: #efeafd; color: #5233b8; }
 .tag.guest { background: #fff6dd; color: #8a5a00; }
+.tbl .cell { display: flex; align-items: center; gap: 4px; }
 .dv { white-space: nowrap; color: var(--mute); font-size: 13px; }
 .dv b { color: var(--ink); font-weight: 500; font-size: 14px; }
 .pc__dev { margin-top: 6px; }
@@ -190,7 +191,9 @@ select:hover { border-color: #d3d6dc; }
   .brand small { display: none; }
   .nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 4px; flex: 1; }
   .nav::-webkit-scrollbar { display: none; }
+  .nav { padding: 3px 2px; scroll-padding-inline: 12px; }
   .nav button { white-space: nowrap; padding: 8px 12px; font-size: 14px; border-radius: 999px; }
+  .nav button.on { box-shadow: inset 0 0 0 1px var(--line); }
   .nav button svg { display: none; }
   .side__foot { display: none; }
   .main { padding: 18px 14px 50px; }
@@ -263,7 +266,7 @@ select:hover { border-color: #d3d6dc; }
     tackle: 'Снасті', buy: 'Приманки', stake: 'Ставки в батлах', fix: 'Ремонт снастей', rodfix: 'Ремонт вудлищ', fjoin: 'Внески змагань',
     fly: 'Перельоти', flypass: 'Пакети перельотів', flyp: 'Перельоти (пакет)', trip: 'Путівки', lake: 'Відкриття водойм', restore: 'Відновлення серії',
     refund: 'Повернення', iap: 'Покупки за гроші' };
-  var KIND = { google: ['Google', 'g'], apple: ['Apple', 'a'], both: ['Google + Apple', 'both'], guest: ['Гість', 'guest'] };
+  var KIND = { google: ['Google', 'gg'], apple: ['Apple', 'a'], both: ['Google + Apple', 'both'], guest: ['Гість', 'guest'] };
   var DEV = { ios: ['iPhone', 'застосунок', '#2c3038'], android: ['Android', 'застосунок', '#3ddc84'], 'ios-web': ['iPhone', 'браузер', '#9aa0aa'], 'android-web': ['Android', 'браузер', '#b8e8cb'], web: ['Комп’ютер', 'браузер', '#d3d6dc'], test: ['Автотести', 'не люди', '#eef0f3'] };
   var DEV_ORDER = ['ios', 'android', 'ios-web', 'android-web', 'web', 'test'];
   function devSplit(o) {
@@ -610,7 +613,7 @@ select:hover { border-color: #d3d6dc; }
     var cols = [['nick', 'Гравець'], ['email', 'Email'], ['kind', 'Вхід'], ['dev', 'Пристрій'], ['push', 'Пуші'], ['lvl', 'Рівень', 1], ['bal', 'Луска', 1], ['xp', 'Досвід', 1], ['play_s', 'Час', 1], ['fish_kg', 'Риба', 1], ['days', 'Днів', 1], ['last_day', 'Остання гра'], ['lang', 'Мова'], ['ver', 'Версія']];
     var t = '<div class="tblwrap"><table class="tbl"><thead><tr>' + cols.map(function (c) { return '<th data-k="' + c[0] + '" class="' + (c[2] ? 'r ' : '') + (pq.sort === c[0] ? 'on' : '') + '">' + c[1] + (pq.sort === c[0] ? (pq.dir < 0 ? ' ↓' : ' ↑') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       shown.map(function (p) {
-        return '<tr><td class="who"><b>' + nk(p) + '</b><span>' + esc(p.name || '') + '</span></td><td>' + (p.email ? esc(p.email) : '<span style="color:var(--soft)">—</span>') + '</td><td>' + tag(p) + '</td><td>' + devT(p) + '</td><td>' + pushT(p) + '</td>' +
+        return '<tr><td class="who"><b>' + nk(p) + '</b><span>' + esc(p.name || '') + '</span></td><td>' + (p.email ? esc(p.email) : '<span style="color:var(--soft)">—</span>') + '</td><td><div class="cell">' + tag(p) + '</div></td><td><div class="cell">' + devT(p) + '</div></td><td><div class="cell">' + pushT(p) + '</div></td>' +
           '<td class="r">' + nf(p.lvl) + '</td><td class="r">' + nf(p.bal) + '</td><td class="r">' + nf(p.xp) + '</td><td class="r">' + (p.play_s ? hm(p.play_s) : '—') + '</td>' +
           '<td class="r">' + (p.fish_n ? nf(p.fish_n) + ' · ' + nf(p.fish_kg) + ' кг' : '—') + '</td><td class="r">' + nf(p.days) + '</td><td>' + ago(p.last_day) + '</td><td>' + esc(p.lang || '—') + '</td><td>' + esc(p.ver || '—') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
