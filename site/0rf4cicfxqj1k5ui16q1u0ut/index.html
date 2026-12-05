@@ -186,7 +186,7 @@ select:hover { border-color: #d3d6dc; }
   .perbar { margin: 0 -14px 12px; padding: 0 14px; } .perbar .seg--per { flex: 1 1 100%; }
   .app { display: block; background: none; }
   .side { position: sticky; top: 0; z-index: 5; height: auto; flex-direction: row; align-items: center; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); border-right: 0; border-bottom: 1px solid var(--line); background: rgba(251,251,252,.94); backdrop-filter: blur(10px); gap: 8px; }
-  .brand { padding: 0; font-size: 0; gap: 0; }
+  .bc { padding: 0; font-size: 0; gap: 0; }
   .brand img { width: 30px; height: 30px; }
   .brand small { display: none; }
   .nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 4px; flex: 1; }
@@ -216,6 +216,53 @@ select:hover { border-color: #d3d6dc; }
 .seg--per::-webkit-scrollbar { display: none; }
 .seg--per button { white-space: nowrap; }
 .foot-m { display: none; text-align: center; margin-top: 24px; font-size: 13px; color: var(--mute); }
+
+/* 5.12 gear */
+.gtw { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+.gtw .tbl th { cursor: default; }
+.gtw .tbl td small { color: var(--mute); font-size: 12px; }
+.bc { display: flex; flex-direction: column; gap: 12px; }
+.bc__n { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.bc__l { color: var(--mute); font-size: 13px; margin-top: 2px; }
+.bc__k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bc__k b { display: block; font-size: 20px; font-weight: 600; }
+.bc__k span { color: var(--mute); font-size: 12px; }
+.bc .btn { align-self: flex-start; }
+.rk { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--line2); font-size: 12px; font-weight: 500; }
+.rk.hi { background: var(--acc-bg); color: var(--acc); }
+#rep { position: fixed; inset: 0; background: #e9eaee; z-index: 50; overflow: auto; }
+#rep .rep__bar { position: sticky; top: 0; display: flex; gap: 10px; justify-content: flex-end; padding: 12px 20px; background: #e9eaee; z-index: 1; }
+#rep .rep__bar .btn.pri { background: var(--ink); color: #fff; border-color: var(--ink); }
+.rp { width: 210mm; min-height: 297mm; margin: 0 auto 30px; background: #fff; padding: 16mm 16mm 14mm; color: var(--ink); font-size: 13px; box-shadow: 0 2px 16px rgba(0,0,0,.08); }
+.rp h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.rp h2 { font-size: 16px; font-weight: 600; margin: 22px 0 10px; }
+.rp .rp__top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 18px; }
+.rp .rp__sf { text-align: right; font-size: 12px; color: var(--mute); }
+.rp .rp__sf b { display: block; font-size: 15px; color: var(--ink); letter-spacing: 0.04em; }
+.rp .rp__sub { color: var(--mute); margin-top: 6px; }
+.rp .rp__k { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rp .rp__k div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.rp .rp__k b { display: block; font-size: 24px; font-weight: 600; }
+.rp .rp__k span { color: var(--mute); font-size: 12px; }
+.rp .rp__lure { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; break-inside: avoid; }
+.rp .rp__lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.rp .rp__lh b { font-size: 18px; }
+.rp .rp__g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; }
+.rp .rp__g b { display: block; font-size: 16px; font-weight: 600; }
+.rp .rp__g span { color: var(--mute); font-size: 11.5px; }
+.rp .rp__t { margin-top: 10px; color: var(--mute); font-size: 12px; line-height: 1.6; }
+.rp .rp__t em { font-style: normal; color: var(--ink); }
+.rp .rp__note { margin-top: 18px; color: var(--mute); font-size: 11px; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 10px; }
+@media print {
+  @page { size: A4; margin: 14mm 16mm; }
+  html, body { background: #fff !important; }
+  body > *:not(#rep) { display: none !important; }
+  #rep { position: static; background: #fff; overflow: visible; }
+  #rep .rep__bar { display: none; }
+  .rp { box-shadow: none; margin: 0; padding: 0; width: auto; min-height: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (max-width: 900px) { .bc__k b { font-size: 17px; } #rep .rp { transform-origin: top left; } }
 </style>
 </head>
 <body>
@@ -261,6 +308,9 @@ select:hover { border-color: #d3d6dc; }
   };
   var SP = {"perch":["Окунь","Perch"],"pike":["Щука","Pike"],"zander":["Судак","Zander"],"catfish":["Сом","Catfish"],"chub":["Головень","Chub"],"ide":["Язь","Ide"],"asp":["Жерех","Asp"],"goby":["Бичок","Goby"],"gudgeon":["Піскар","Gudgeon"],"ruffe":["Йорж","Ruffe"],"zingel":["Чоп","Zingel"],"barbel":["Марена","Barbel"],"kutum":["Вирезуб","Kutum"],"bass":["Бас","Bass"],"brown-trout":["Форель струмкова","Brown trout"],"rainbow-trout":["Форель райдужна","Rainbow trout"],"grayling":["Харіус","Grayling"],"bluefish":["Луфар","Bluefish"],"garfish":["Сарган","Garfish"],"burbot":["Налим","Burbot"],"eel":["Вугор","Eel"],"cod":["Тріска","Cod"],"halibut":["Палтус","Halibut"],"wolffish":["Зубатка","Wolffish"],"arctic-char":["Голець","Arctic char"],"salmon":["Лосось","Salmon"],"sea-trout":["Кумжа","Sea trout"],"lake-trout":["Форель озерна","Lake trout"],"carpione":["Карпіоне","Carpione"],"seabass":["Морський окунь","Sea bass"],"mackerel":["Скумбрія","Mackerel"],"bonito":["Боніто","Bonito"],"tuna":["Тунець","Tuna"],"amberjack":["Амберджек","Amberjack"],"crab":["Краб","Crab"]};
   var LK = {"prylbychi":["Прилбичі","Prylbychi"],"berezivka":["Березівка","Berezivka"],"dnister":["Дністер","Dniester"],"dnipro":["Дніпро","Dnipro"],"chornyi-omut":["Чорний Омут","Black Pool"],"basivka":["Басівка","Basivka"],"desna":["Десна","Desna"],"karpaty":["Карпати","Carpathians"],"dunai":["Дунай","Danube"],"chorne-more":["Чорне море","Black Sea"],"fegen":["Феген","Fegen"],"ourthe":["Урт","Ourthe"],"eau-dheure":["Л'О-д'Ер","Lacs de l'Eau d'Heure"],"meuse":["Маас біля Льєжа","Meuse at Liège"],"sniardwy":["Сьнярдви","Śniardwy"],"szczecin":["Щецинська затока","Szczecin Lagoon"],"vistula":["Вісла біля Варшави","Vistula at Warsaw"],"morrum":["Мерумсон","Mörrumsån"],"vanern":["Венерн","Vänern"],"ijsselmeer":["Ейсселмер","IJsselmeer"],"hollands-diep":["Холландс-Діп","Hollands Diep"],"biesbosch":["Біссбос","Biesbosch"],"moselle":["Мозель","Moselle"],"bodden":["Бодден біля Рюгена","Rügen Bodden"],"rhine":["Рейн","Rhine"],"saimaa":["Сайма","Saimaa"],"kymijoki":["Кюмійокі","Kymijoki"],"tornionjoki":["Торніонйокі","Tornionjoki"],"loch-lomond":["Лох-Ломонд","Loch Lomond"],"chew-valley":["Чу-Веллі","Chew Valley"],"tay":["Тей","River Tay"],"bracciano":["Браччано","Bracciano"],"garda":["Гарда","Lake Garda"],"po":["По","River Po"],"brittany":["Гирло Сени","Seine estuary"],"lac-du-der":["Лак-дю-Дер","Lac du Der"],"tarn":["Тарн","River Tarn"],"mequinenza":["Мекіненса","Mequinenza"],"ribarroja":["Рібарроха","Riba-Roja"],"ebro-delta":["Дельта Ебро","Ebro Delta"],"mjosa":["М'єса","Mjøsa"],"gaula":["Гаула","Gaula"],"lofoten":["Лофотени","Lofoten"]};
+  var GL = {"easy-shiner": ["Izzik", "", "", "in"], "swing-impact-fat": ["Fettik", "", "", "in"], "little-spider": ["Spider'ok", "", "", "in"], "fusion": ["Fusion", "Upstream", "", "in"], "cheater": ["Cheater", "M5 Craft", "", "in"], "orbit": ["Diroll", "", "wobbler", "mm"], "manatka": ["Manatka", "", "", "in"], "gussenytsia": ["Gussenytsia", "", "rigged", "g"], "chabbik": ["Crank", "", "wobbler", "g"], "wolkie": ["Wolkie", "", "wobbler", "mm"], "meeepss": ["Vertushka", "", "spinner", "no"], "roonka": ["Roon'ka", "", "metal", "g"], "atoms": ["Atoms", "", "metal", "g"], "mcast": ["MCast", "", "metal", "g"], "pilkerr": ["Pilkerr", "", "metal", "g"], "mandulla": ["Mandulla", "", "", "in"], "jarvis": ["Jarvis", "Select", "", "in"], "kraken": ["Kraken", "Select", "", "in"], "select-jerk": ["Jerkid", "Select", "jerk", "g"], "shad": ["Shad", "", "rigged", "in"]};
+  var GC = {"easy-shiner": {"lime": "Lime", "motor-oil": "Motor Oil", "lox": "LOX"}, "fusion": {"lemon": "WaterLemon", "gold-milk": "Gold Milk", "milk-chocolate": "Milk Chocolate"}, "swing-impact-fat": {"orange": "Orange", "chartreuse": "Chartreuse", "electric": "Electric"}, "cheater": {"brown-green": "Brown Green", "chartreuse": "Chartreuse", "lox": "Lox"}, "jarvis": {"orange": "Orange", "olive": "Olive", "cola": "Cola"}, "gussenytsia": {"pink": "Pink", "orange": "Orange", "white": "White"}, "little-spider": {"blueberry": "Blueberry", "chartreuse": "Chartreuse", "cola": "Cola"}, "kraken": {"lox": "Lox", "orange": "Orange", "motor-oil": "Motor Oil"}, "manatka": {"electric": "Electric", "orange": "Orange", "lime": "Lime"}, "mandulla": {"germany": "Germany"}, "mcast": {"electric": "Electric", "bluegill": "Bluegill", "chartreuse": "Chartreuse"}, "meeepss": {"gold": "Gold", "silver": "Silver", "dark": "Dark"}, "chabbik": {"natural": "Natural", "brown": "Brown", "red": "Red"}, "orbit": {"chartreuse": "Chartreuse", "natural": "Natural", "pinki-red": "PinkiRed"}, "wolkie": {"natural": "Natural", "blue": "Blue", "lime": "Lime"}, "atoms": {"silver": "Silver", "gold": "Gold", "blue": "Blue"}, "roonka": {"svitlofor": "Svitlofor", "orange": "Orange", "red": "Red"}, "pilkerr": {"blue": "Blue", "white": "White", "orange": "Orange"}, "select-jerk": {"natural": "Natural", "brown": "Brown", "lime": "Lime"}, "shad": {"natural": "Natural", "chartreuse": "Chartreuse", "electric": "Electric"}};
+  var GT = {"nano": "Нано / Мормо", "ul": "Ультралайт", "light": "Лайт", "medium": "Медіум", "mh": "Медіум-хеві", "heavy": "Хеві", "stream": "Стрім", "area": "Ареа", "xh": "Екстра-хеві", "r1000": "Котушка 1000", "r2000": "Котушка 2000", "r2500": "Котушка 2500", "r3000": "Котушка 3000", "r4000": "Котушка 4000", "r8000": "Котушка 8000", "pe01": "PE #0.1", "pe02": "PE #0.2", "pe03": "PE #0.3", "pe04": "PE #0.4", "pe06": "PE #0.6", "pe10": "PE #1.0", "pe15": "PE #1.5", "pe30": "PE #3.0", "mono2": "Волосінь 2 lb", "mono3": "Волосінь 3 lb", "mono35": "Волосінь 3,5 lb", "slot": "Слот комплекту"};
   var OPS = { sell: 'Продаж риби', battle: 'Виграші батлів', level: 'Нагороди за рівні', fest: 'Призи змагань', task: 'Завдання дня',
     streak: 'Серія днів', prize: 'Риба дня', first: 'Перші кроки', inv: 'Запрошення друзів', admin: 'Від адміна', gift: 'Подарунки',
     tackle: 'Снасті', buy: 'Приманки', stake: 'Ставки в батлах', fix: 'Ремонт снастей', rodfix: 'Ремонт вудлищ', fjoin: 'Внески змагань',
@@ -285,11 +335,12 @@ select:hover { border-color: #d3d6dc; }
     coin: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
     heart: '<path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+    lure: '<path d="M4 12c3-4 9-5 13-2l3 2-3 2c-4 3-10 2-13-2z"/><circle cx="15" cy="11.5" r="0.9"/><path d="M8 14.5l-1.5 3M11 15.3l-0.5 2.7"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'
   };
   var PAGES = [
     ['overview', 'Огляд', 'home'], ['audience', 'Аудиторія', 'users'], ['retention', 'Утримання', 'ret'], ['time', 'Час у грі', 'time'],
-    ['fish', 'Риба', 'fish'], ['econ', 'Економіка', 'coin'], ['health', 'Здоров\'я', 'heart'], ['players', 'Гравці', 'list']
+    ['fish', 'Риба', 'fish'], ['econ', 'Економіка', 'coin'], ['gear', 'Снасті й приманки', 'lure'], ['health', 'Здоров\'я', 'heart'], ['players', 'Гравці', 'list']
   ];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -449,6 +500,95 @@ select:hover { border-color: #d3d6dc; }
       RD[key] = r.data; if (perDates().join('_') === key && R[page] && PERP[page]) R[page]();
     }).catch(function (e) { rdBusy[key] = 0; fail(e); });
   }
+
+  /* ---------- 5.12: снасті й приманки ---------- */
+  var KINDS = { '': 'Силікон', wobbler: 'Воблери', rigged: 'Оснащені', spinner: 'Обертові блешні', metal: 'Металеві', jerk: 'Джерки' };
+  var UNIT = { 'in': '″', mm: ' мм', g: ' г', no: '' };
+  var lureN = function (id) { return GL[id] ? GL[id][0] : id; };
+  var lureB = function (id) { return GL[id] ? GL[id][1] : ''; };
+  var lureK = function (id) { return GL[id] ? GL[id][2] : ''; };
+  var sizeT = function (id, s) { var u = GL[id] ? UNIT[GL[id][3]] : ''; return u === '' ? '№' + s : String(s).replace('.', ',') + u; };
+  var colT = function (id, c) { return GC[id] && GC[id][c] ? GC[id][c] : c; };
+  var tkN = function (id) { return GT[id] || id; };
+  function brands() { var b = {}; Object.keys(GL).forEach(function (id) { var n = GL[id][1]; if (n) (b[n] = b[n] || []).push(id); }); return b; }
+  var GD = {}, gdBusy = {};
+  function withGear(draw) {
+    var dd = perDates(), key = dd.join('_'), x = GD[key];
+    if (x) { draw(x); bindPer(); return; }
+    $('view').innerHTML = perBar(null) + '<div class="card"><div class="empty">Рахую…</div></div>'; bindPer();
+    if (gdBusy[key]) return; gdBusy[key] = 1;
+    var p = window.SF_DEMO ? Promise.resolve({ data: window.demoGear(dd, brands()) }) : sb.rpc('sf_admin_gear', { p_from: dd[0], p_to: dd[1], p_brands: brands() });
+    p.then(function (r) {
+      gdBusy[key] = 0; if (r.error) throw r.error;
+      GD[key] = r.data; if (perDates().join('_') === key && page === 'gear') R.gear();
+    }).catch(function (e) { gdBusy[key] = 0; fail(e); });
+  }
+  function rankOf(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return i + 1; return 0; }
+  function rk(n, of) { return n ? '<span class="rk' + (n <= 3 ? ' hi' : '') + '">№' + n + ' з ' + of + '</span>' : '<span class="rk">—</span>'; }
+  function topTxt(a, f) { return (a || []).map(function (y) { return f(y); }).join(', ') || '—'; }
+  R.gear = function () { withGear(function (x) {
+    var bought = {}; (x.buys || []).forEach(function (b) { bought[b.id] = b; });
+    var nL = Object.keys(GL).length;
+    var h = perBar(x) + '<div class="g g4">' + kpi('Риб на приманки', 'lure', nf(x.fish), nf(x.anglers) + ' гравців · ' + nf(x.kg) + ' кг') +
+      kpi('Трофеїв', 'fish', nf(x.trophies), x.fish ? pct(x.trophies, x.fish) + '% улову' : '') +
+      kpi('Куплено приманок', 'coin', nf(x.bought), nf(x.buyers) + ' покупців · ' + nf(x.buy_su) + ' Луски') +
+      kpi('Луска на снасті', 'coin', nf(x.tackle_su), nf((x.tackle || []).reduce(function (s, t) { return s + t.n; }, 0)) + ' покупок') + '</div>';
+    var rows = (x.lures || []).map(function (l, i) {
+      var b = bought[l.id] || {};
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(lureN(l.id)) + '</b>' + (lureB(l.id) ? ' <small>' + esc(lureB(l.id)) + '</small>' : '') + '<br><small>' + esc(KINDS[lureK(l.id)] || '') + '</small></td>' +
+        '<td class="r">' + nf(l.n) + '<br><small>' + delta(l.n, l.n_prev || 0) + '</small></td><td class="r">' + nf(l.kg) + '</td><td class="r">' + nf(l.p) + '</td><td class="r">' + nf(l.tr) + '</td><td class="r">' + nf(l.best, 2) + '</td>' +
+        '<td class="r">' + nf(b.n || 0) + '</td><td class="r">' + nf(b.p || 0) + '</td><td>' + esc(topTxt(l.sp, function (y) { return spName(y.sp); })) + '</td></tr>';
+    }).join('');
+    h += '<div class="g">' + card('Приманки', 'lure', rows ? '<div class="gtw"><table class="tbl zebra"><thead><tr><th>#</th><th>Приманка</th><th class="r">Риб</th><th class="r">Кг</th><th class="r">Ловили</th><th class="r">Трофеї</th><th class="r">Рекорд, кг</th><th class="r">Куплено</th><th class="r">Покупців</th><th>Кого ловлять</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty">За цей період риби на приманки немає</div>') + '</div>';
+    var kf = {}, kb = {};
+    (x.lures || []).forEach(function (l) { var k = KINDS[lureK(l.id)]; kf[k] = (kf[k] || 0) + l.n; });
+    (x.buys || []).forEach(function (l) { var k = KINDS[lureK(l.id)]; kb[k] = (kb[k] || 0) + l.n; });
+    var kItems = function (o, c) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).map(function (k) { return { k: k, v: o[k], t: nf(o[k]), c: c }; }); };
+    h += '<div class="g g3">' + card('Куплено приманок', 'coin', hbars((x.buys || []).slice(0, 12).map(function (b) { return { k: lureN(b.id), v: b.n, t: nf(b.n) + ' шт · ' + nf(b.p) + ' гр.' }; }))) +
+      card('Типи: улов', 'lure', hbars(kItems(kf, 'b'))) + card('Типи: покупки', 'lure', hbars(kItems(kb))) + '</div>';
+    var tItems = function (a) { return (a || []).map(function (t) { return { k: tkN(t.id), v: t.n, t: nf(t.n) + ' · ' + nf(t.kg) + ' кг', c: 'b' }; }); };
+    h += '<div class="g g2">' + card('Вудилища', 'fish', hbars(tItems(x.rods))) + card('Котушки', 'fish', hbars(tItems(x.reels))) + card('Шнури й волосінь', 'fish', hbars(tItems(x.lines))) +
+      card('Куплені снасті', 'coin', hbars((x.tackle || []).map(function (t) { return { k: tkN(t.id), v: t.n, t: nf(t.n) + ' шт · ' + nf(t.su) + ' Л' }; }))) + '</div>';
+    var BR = brands(), bk = Object.keys(BR).sort();
+    h += '<div class="g g3">' + bk.map(function (name) {
+      var s = (x.brands || {})[name] || {}, best = BR[name].map(function (id) { return rankOf(x.lures || [], id); }).filter(Boolean).sort(function (a, b) { return a - b; })[0];
+      return card('Партнер · ' + name, 'lure', '<div class="bc"><div><div class="bc__n">' + esc(name) + '</div><div class="bc__l">' + BR[name].map(lureN).map(esc).join(', ') + '</div></div>' +
+        '<div class="bc__k"><div><b>' + nf(s.n || 0) + '</b><span>риб</span></div><div><b>' + nf(s.p || 0) + '</b><span>рибалок</span></div><div><b>' + nf(s.bought || 0) + '</b><span>куплено</span></div></div>' +
+        '<div style="font-size:13px;color:var(--mute)">Місце за уловом: ' + (best ? rk(best, nL) : '—') + '</div>' +
+        '<button class="btn" data-rep="' + esc(name) + '">' + ico('list') + 'Звіт для партнера</button></div>');
+    }).join('') + '</div>';
+    $('view').innerHTML = h;
+    $('view').querySelectorAll('[data-rep]').forEach(function (b) { b.addEventListener('click', function () { report(b.dataset.rep, x); }); });
+  }); };
+  function report(name, x) {
+    var BR = brands(), ids = BR[name] || [], s = (x.brands || {})[name] || {}, nL = Object.keys(GL).length;
+    var bought = {}; (x.buys || []).forEach(function (b) { bought[b.id] = b; });
+    var lures = {}; (x.lures || []).forEach(function (l) { lures[l.id] = l; });
+    var buyRank = (x.buys || []).slice(), range = x.from === x.to ? longDay(x.from) : longDay(x.from) + ' – ' + longDay(x.to);
+    var share = x.fish ? (100 * (s.n || 0) / x.fish) : 0;
+    var r = '<div class="rp"><div class="rp__top"><div><h1>' + esc(name) + ' у SPIN FISH</h1><div class="rp__sub">Звіт за період: ' + esc(range) + (x.from.slice(0, 4) === x.to.slice(0, 4) ? ' ' + x.to.slice(0, 4) : '') + ' · ' + x.days + ' ' + dWord(x.days) + '</div></div>' +
+      '<div class="rp__sf"><b>SPIN FISH</b>мобільна гра про спінінг<br>spinfish.app</div></div>';
+    r += '<div class="rp__k"><div><b>' + nf(s.n || 0) + '</b><span>риб спіймано на ваші приманки</span></div><div><b>' + nf(s.p || 0) + '</b><span>рибалок ловили на них</span></div><div><b>' + nf(s.kg || 0, (s.kg || 0) < 100 ? 1 : 0) + ' кг</b><span>загальна вага улову</span></div>' +
+      '<div><b>' + nf(s.tr || 0) + '</b><span>трофейних риб</span></div><div><b>' + nf(s.bought || 0) + '</b><span>приманок куплено в магазині гри</span></div><div><b>' + nf(share, share < 10 ? 1 : 0) + '%</b><span>усього улову в грі за період</span></div></div>';
+    if (x.days > 1 && s.n_prev) r += '<div class="rp__t" style="margin-top:10px">Попередні ' + x.days + ' ' + dWord(x.days) + ': ' + nf(s.n_prev) + ' риб. Зміна: <em>' + (s.n >= s.n_prev ? '+' : '−') + Math.round(100 * Math.abs(s.n - s.n_prev) / s.n_prev) + '%</em>.</div>';
+    r += '<h2>Приманки</h2>';
+    r += ids.map(function (id) {
+      var l = lures[id] || { n: 0, kg: 0, p: 0, tr: 0 }, b = bought[id] || { n: 0, p: 0 };
+      return '<div class="rp__lure"><div class="rp__lh"><b>' + esc(lureN(id)) + '</b><span>' + esc(KINDS[lureK(id)] || '') + '</span></div><div class="rp__g">' +
+        '<div><b>' + nf(l.n) + '</b><span>риб</span></div><div><b>' + nf(l.p) + '</b><span>рибалок</span></div><div><b>' + nf(l.kg, l.kg < 100 ? 1 : 0) + ' кг</b><span>улову</span></div><div><b>' + (l.best ? nf(l.best, 2) + ' кг' : '—') + '</b><span>найбільша риба</span></div>' +
+        '<div><b>' + nf(b.n) + '</b><span>куплено, шт</span></div><div><b>' + nf(b.p) + '</b><span>покупців</span></div><div><b>' + (rankOf(x.lures || [], id) ? '№' + rankOf(x.lures, id) : '—') + '</b><span>місце за уловом з ' + nL + '</span></div><div><b>' + (rankOf(buyRank, id) ? '№' + rankOf(buyRank, id) : '—') + '</b><span>місце за покупками з ' + nL + '</span></div></div>' +
+        '<div class="rp__t">Ловлять: <em>' + esc(topTxt(l.sp, function (y) { return spName(y.sp) + ' ' + nf(y.n); })) + '</em><br>Водойми: <em>' + esc(topTxt(l.lakes, function (y) { return lkName(y.lake); })) + '</em>' +
+        (l.sizes && l.sizes.length ? '<br>Розміри в улові: <em>' + esc(topTxt(l.sizes, function (y) { return sizeT(id, y.size); })) + '</em>' : '') +
+        (b.cols && b.cols.length ? '<br>Кольори в покупках: <em>' + esc(topTxt(b.cols, function (y) { return colT(id, y.col) + ' ' + nf(y.n); })) + '</em>' : '') + '</div></div>';
+    }).join('');
+    r += '<div class="rp__note">Дані з сервера гри: кожну рибу і покупку підтверджує сервер. Тестові пристрої та роботи магазинів не враховано. Трофейна риба — від трофейної ваги свого виду. Місце — серед усіх ' + nL + ' приманок гри за той самий період. Сформовано ' + new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Kyiv' }) + '.</div></div>';
+    var el = document.createElement('div'); el.id = 'rep';
+    el.innerHTML = '<div class="rep__bar"><button class="btn" id="repx">Закрити</button><button class="btn pri" id="repp">Друк / PDF</button></div>' + r;
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+    var t0 = document.title; document.title = 'SPIN FISH - ' + name + ' - ' + x.from + (x.from === x.to ? '' : '_' + x.to);
+    $('repx').onclick = function () { el.remove(); document.body.style.overflow = ''; document.title = t0; };
+    $('repp').onclick = function () { window.print(); };
+  }
   function bindPer() {
     var el = $('per'); if (!el) return;
     el.addEventListener('click', function (e) {
@@ -457,7 +597,7 @@ select:hover { border-color: #d3d6dc; }
     });
     var on = el.querySelector('.on'); if (on) el.scrollLeft = on.offsetLeft - 40;
   }
-  var PERP = { audience: 1, retention: 1, time: 1, fish: 1, econ: 1 };
+  var PERP = { audience: 1, retention: 1, time: 1, fish: 1, econ: 1, gear: 1 };
   function prevTxt(x) { return x.days === 1 ? (per === 'today' ? 'учора за весь день' : 'позавчора') : 'попередні ' + x.days + ' ' + dWord(x.days); }
   function dWord(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? 'дні' : 'днів'; }
   function cmp(now, prev, x, d) { return (per === 'today' ? '' : delta(now, prev) + ' ') + prevTxt(x) + ' — ' + nf(prev, d || 0); }
@@ -635,6 +775,19 @@ select:hover { border-color: #d3d6dc; }
 
   /* ---------- «i» on every card: what it shows, what is good and what is not ---------- */
   var INFO = {
+    'gear:Риб на приманки': 'Скільки риб спіймано на будь-які приманки за період, скільки гравців ловили і загальна вага.|Корисно як база: від цього числа рахуються частки кожної приманки.',
+    'gear:Трофеїв': 'Скільки риб важили не менше за трофейну вагу свого виду (та сама межа, що в грі).|Корисно для партнерів: «на вашу приманку спіймали N трофеїв».',
+    'gear:Куплено приманок': 'Скільки штук приманок куплено в магазині за Луску, скільки різних гравців купували і скільки Луски на це пішло.|Добре: купують різні приманки.|Погано: купують лише одну — інші задорогі або гірше ловлять.',
+    'gear:Луска на снасті': 'Скільки Луски витрачено на вудилища, котушки, шнури й слоти комплектів.|Корисно: показує, чи гравці прогресують у снастях.',
+    'gear:Приманки': 'Усі приманки за уловом: риб (і зміна до попереднього періоду), кг, скільки гравців ловили, трофеї, найбільша риба, скільки куплено і хто купував, які види ловлять найчастіше.|Корисно для балансу і для розмов із партнерами.',
+    'gear:Куплено': 'Які приманки купують найбільше: штук і скільки різних гравців.|Корисно: популярні — те, що подобається; ті, що не купують, — задорогі або непомітні в магазині.',
+    'gear:Типи: улов': 'Скільки риб спіймано на кожен тип приманок (силікон, воблери, металеві, обертові, джерки, оснащені).|Корисно: видно, який стиль ловлі гравцям ближчий.',
+    'gear:Типи: покупки': 'Скільки приманок кожного типу куплено.|Порівняй з уловом: тип купують, а ловлять мало — можливо, він складніший.',
+    'gear:Вудилища': 'На які вудилища спіймано найбільше риб (і кг).|Корисно: якщо майже все на стартовому Лайті — інші вудилища не мотивують купувати.',
+    'gear:Котушки': 'На які котушки спіймано найбільше риб (і кг).',
+    'gear:Шнури й волосінь': 'На який шнур чи волосінь спіймано найбільше риб (і кг).',
+    'gear:Куплені снасті': 'Які снасті купують: штук і скільки Луски (Л) витрачено.',
+    'gear:Партнер': 'Приманки цього бренду разом: риб, рибалок (кожен один раз), куплено штук. Місце за уловом — найкраще місце однієї з його приманок серед усіх.|Кнопка «Звіт для партнера» відкриває сторінку для друку чи PDF — лише цифри цього бренду і його місце, без інших брендів і без даних гравців.',
     'overview:Грають сьогодні': 'Скільки різних гравців сьогодні грали хоч хвилину (день за Києвом, з 00:00). Поки день іде, число росте, тому його порівнюємо з усім учорашнім днем, без плашки.|Добре: з тижня в тиждень у ті самі дні більше. У вихідні й увечері завжди вище.|Погано: кілька днів поспіль менше без причини. Тоді варто глянути Здоров’я (помилки) і чи не зламалась остання версія.',
     'overview:За 7 днів': 'Унікальні гравці за останні 7 днів разом із сьогодні (WAU): кожен рахується раз, навіть якщо грав щодня. Плашка — порівняння з попередніми 7 днями.|Добре: зелена плашка, тиждень до тижня росте.|Погано: червона кілька тижнів поспіль — люди перестають заходити.',
     'overview:За 30 днів': 'Унікальні гравці за 30 днів (MAU). Липкість = скільки в середньому грають за день / MAU: яка частка місячних гравців заходить щодня.|Добре: липкість від 20% — гра стала звичкою. 10–20% — нормально для нової гри.|Погано: нижче 10% — більшість зіграли раз і не повернулись.',

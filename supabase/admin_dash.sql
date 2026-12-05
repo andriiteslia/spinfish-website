@@ -342,3 +342,76 @@ begin
 end $$;
 revoke all on function public.sf_admin_range(date, date) from public, anon;
 grant execute on function public.sf_admin_range(date, date) to authenticated;
+
+-- 5.12: lures and tackle for a period — what they catch with and what they buy (the «Снасті й приманки» page and the partner
+-- report). From wallet_ledger: fish (op.lure «id|size», op.kit «rod|reel|line», op.sp, op.kg; a trophy — kg ≥ rules.fish[sp].tk),
+-- buy (op.lure, size, col, n; −sum = Luska), tackle (op.item; −sum). Robots out (sf_admin_bots). The same period before it — for
+-- each lure's «was». p_brands {"Select": ["jarvis", …]} — the same numbers for a group of lures (players counted once). Reads only.
+create or replace function public.sf_admin_gear(p_from date, p_to date, p_brands jsonb default '{}'::jsonb) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Europe/Kyiv')::date;
+  v_from date; v_to date; v_n integer; v_t0 timestamptz; v_t1 timestamptz; v_p0 timestamptz;
+  r jsonb;
+begin
+  perform public.sf_admin_check();
+  v_to   := least(coalesce(p_to, v_today), v_today);
+  v_from := least(coalesce(p_from, v_to), v_to);
+  if v_to - v_from > 400 then v_from := v_to - 400; end if;
+  v_n  := v_to - v_from + 1;
+  v_t0 := v_from::timestamp at time zone 'Europe/Kyiv';
+  v_t1 := (v_to + 1)::timestamp at time zone 'Europe/Kyiv';
+  v_p0 := (v_from - v_n)::timestamp at time zone 'Europe/Kyiv';
+
+  with
+    rl as (select c.rules->'fish' f from public.server_config c where c.id = 1),
+    led as (select l.user_id, l.created_at, l.k, l.sum, l.op from public.wallet_ledger l
+             where l.ok and l.k in ('fish', 'buy', 'tackle') and l.created_at >= v_p0 and l.created_at < v_t1
+               and l.user_id not in (select b.user_id from public.sf_admin_bots() b)),
+    fish as (select user_id, split_part(op->>'lure', '|', 1) lure, nullif(split_part(op->>'lure', '|', 2), '') size,
+                    op->>'sp' sp, op->>'lake' lake, coalesce((op->>'kg')::numeric, 0) kg,
+                    split_part(op->>'kit', '|', 1) rod, split_part(op->>'kit', '|', 2) reel, split_part(op->>'kit', '|', 3) line,
+                    coalesce((op->>'kg')::numeric, 0) >= coalesce(((select f from rl)->(op->>'sp')->>'tk')::numeric, 1e9) tr
+               from led where k = 'fish' and created_at >= v_t0),
+    fprev as (select split_part(op->>'lure', '|', 1) lure, count(*) n from led where k = 'fish' and created_at < v_t0 group by 1),
+    buy as (select user_id, op->>'lure' lure, op->>'size' size, op->>'col' col, coalesce((op->>'n')::int, 1) n, -sum su
+              from led where k = 'buy' and created_at >= v_t0 and op->>'lure' is not null),
+    tk as (select user_id, op->>'item' item, -sum su from led where k = 'tackle' and created_at >= v_t0 and op->>'item' is not null)
+  select jsonb_build_object(
+    'at', now(), 'from', v_from, 'to', v_to, 'days', v_n, 'today', v_today,
+    'fish', (select count(*) from fish), 'anglers', (select count(distinct user_id) from fish), 'kg', (select round(coalesce(sum(kg), 0)) from fish),
+    'trophies', (select count(*) from fish where tr),
+    'bought', (select coalesce(sum(n), 0) from buy), 'buyers', (select count(distinct user_id) from buy), 'buy_su', (select coalesce(sum(su), 0) from buy),
+    'tackle_su', (select coalesce(sum(su), 0) from tk),
+    'lures', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (
+        select lure id, count(*) n, round(sum(kg), 1) kg, count(distinct user_id) p, count(*) filter (where tr) tr, max(kg) best,
+               (select fp.n from fprev fp where fp.lure = fish.lure) n_prev,
+               (select jsonb_agg(y) from (select f2.sp, count(*) n from fish f2 where f2.lure = fish.lure group by f2.sp order by 2 desc limit 5) y) sp,
+               (select jsonb_agg(y) from (select f2.size, count(*) n from fish f2 where f2.lure = fish.lure and f2.size is not null group by f2.size order by 2 desc limit 3) y) sizes,
+               (select jsonb_agg(y) from (select f2.lake, count(*) n from fish f2 where f2.lure = fish.lure group by f2.lake order by 2 desc limit 5) y) lakes
+          from fish where lure <> '' group by lure) x),
+    'buys', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (
+        select lure id, sum(n) n, count(distinct user_id) p, sum(su) su,
+               (select jsonb_agg(y) from (select b2.col, sum(b2.n) n from buy b2 where b2.lure = buy.lure and b2.col is not null group by b2.col order by 2 desc limit 4) y) cols,
+               (select jsonb_agg(y) from (select b2.size, sum(b2.n) n from buy b2 where b2.lure = buy.lure and b2.size is not null group by b2.size order by 2 desc limit 3) y) sizes
+          from buy group by lure) x),
+    'rods', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (select rod id, count(*) n, round(sum(kg), 1) kg, count(distinct user_id) p, count(*) filter (where tr) tr from fish where rod <> '' group by rod) x),
+    'reels', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (select reel id, count(*) n, round(sum(kg), 1) kg, count(distinct user_id) p, count(*) filter (where tr) tr from fish where reel <> '' group by reel) x),
+    'lines', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (select line id, count(*) n, round(sum(kg), 1) kg, count(distinct user_id) p, count(*) filter (where tr) tr from fish where line <> '' group by line) x),
+    'tackle', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (select item id, count(*) n, count(distinct user_id) p, sum(su) su from tk group by item) x),
+    'brands', (select coalesce(jsonb_object_agg(g.key, jsonb_build_object(
+        'n', (select count(*) from fish where fish.lure in (select jsonb_array_elements_text(g.value))),
+        'kg', (select round(coalesce(sum(kg), 0), 1) from fish where fish.lure in (select jsonb_array_elements_text(g.value))),
+        'p', (select count(distinct user_id) from fish where fish.lure in (select jsonb_array_elements_text(g.value))),
+        'tr', (select count(*) from fish where tr and fish.lure in (select jsonb_array_elements_text(g.value))),
+        'n_prev', (select coalesce(sum(fp.n), 0) from fprev fp where fp.lure in (select jsonb_array_elements_text(g.value))),
+        'bought', (select coalesce(sum(n), 0) from buy where buy.lure in (select jsonb_array_elements_text(g.value))),
+        'buyers', (select count(distinct user_id) from buy where buy.lure in (select jsonb_array_elements_text(g.value))),
+        'sp', (select jsonb_agg(y) from (select sp, count(*) n from fish where fish.lure in (select jsonb_array_elements_text(g.value)) group by sp order by 2 desc limit 6) y),
+        'lakes', (select jsonb_agg(y) from (select lake, count(*) n from fish where fish.lure in (select jsonb_array_elements_text(g.value)) group by lake order by 2 desc limit 6) y))), '{}'::jsonb)
+      from jsonb_each(case when jsonb_typeof(p_brands) = 'object' then p_brands else '{}'::jsonb end) g where jsonb_typeof(g.value) = 'array')
+  ) into r;
+  return r;
+end $$;
+revoke all on function public.sf_admin_gear(date, date, jsonb) from public, anon;
+grant execute on function public.sf_admin_gear(date, date, jsonb) to authenticated;
