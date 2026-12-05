@@ -234,11 +234,12 @@ select:hover { border-color: #d3d6dc; }
 #rep .rep__bar { position: sticky; top: 0; display: flex; gap: 10px; justify-content: flex-end; padding: 12px 20px; background: #e9eaee; z-index: 1; }
 #rep .rep__bar .btn.pri { background: var(--ink); color: #fff; border-color: var(--ink); }
 .rp { width: 210mm; min-height: 297mm; margin: 0 auto 30px; background: #fff; padding: 16mm 16mm 14mm; color: var(--ink); font-size: 13px; box-shadow: 0 2px 16px rgba(0,0,0,.08); }
-.rp h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.rp h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .rp h2 { font-size: 16px; font-weight: 600; margin: 22px 0 10px; }
 .rp .rp__top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 18px; }
 .rp .rp__sf { text-align: right; font-size: 12px; color: var(--mute); }
-.rp .rp__sf b { display: block; font-size: 15px; color: var(--ink); letter-spacing: 0.04em; }
+.rp .rp__sf img { display: block; height: 56px; margin: 0 0 6px auto; }
+.rp .rp__pl { display: block; margin-bottom: 16px; }
 .rp .rp__sub { color: var(--mute); margin-top: 6px; }
 .rp .rp__k { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .rp .rp__k div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
@@ -560,17 +561,19 @@ select:hover { border-color: #d3d6dc; }
     $('view').innerHTML = h;
     $('view').querySelectorAll('[data-rep]').forEach(function (b) { b.addEventListener('click', function () { report(b.dataset.rep, x); }); });
   }); };
+  var LOGO = { 'M5 Craft': ['m5.svg', 54], Select: ['select.svg', 30], Upstream: ['upstream.svg', 46] };   // site/<slug>/logos/, height px
   function report(name, x) {
     var BR = brands(), ids = BR[name] || [], s = (x.brands || {})[name] || {}, nL = Object.keys(GL).length;
     var bought = {}; (x.buys || []).forEach(function (b) { bought[b.id] = b; });
     var lures = {}; (x.lures || []).forEach(function (l) { lures[l.id] = l; });
     var buyRank = (x.buys || []).slice(), range = x.from === x.to ? longDay(x.from) : longDay(x.from) + ' – ' + longDay(x.to);
     var share = x.fish ? (100 * (s.n || 0) / x.fish) : 0;
-    var r = '<div class="rp"><div class="rp__top"><div><h1>' + esc(name) + ' у SPIN FISH</h1><div class="rp__sub">Звіт за період: ' + esc(range) + (x.from.slice(0, 4) === x.to.slice(0, 4) ? ' ' + x.to.slice(0, 4) : '') + ' · ' + x.days + ' ' + dWord(x.days) + '</div></div>' +
-      '<div class="rp__sf"><b>SPIN FISH</b>мобільна гра про спінінг<br>spinfish.app</div></div>';
+    var lg = LOGO[name], base = location.pathname.replace(/\/?(index\.html)?$/, '/') + 'logos/';
+    var r = '<div class="rp"><div class="rp__top"><div>' + (lg ? '<img class="rp__pl" src="' + base + lg[0] + '" alt="' + esc(name) + '" style="height:' + lg[1] + 'px">' : '') + '<h1>' + esc(name) + ' у SPIN FISH</h1><div class="rp__sub">Звіт за період: ' + esc(range) + (x.from.slice(0, 4) === x.to.slice(0, 4) ? ' ' + x.to.slice(0, 4) : '') + ' · ' + x.days + ' ' + dWord(x.days) + '</div></div>' +
+      '<div class="rp__sf"><img src="' + base + 'spinfish.webp" alt="SPIN FISH">мобільна гра про спінінг<br>spinfish.app</div></div>';
     r += '<div class="rp__k"><div><b>' + nf(s.n || 0) + '</b><span>риб спіймано на ваші приманки</span></div><div><b>' + nf(s.p || 0) + '</b><span>рибалок ловили на них</span></div><div><b>' + nf(s.kg || 0, (s.kg || 0) < 100 ? 1 : 0) + ' кг</b><span>загальна вага улову</span></div>' +
       '<div><b>' + nf(s.tr || 0) + '</b><span>трофейних риб</span></div><div><b>' + nf(s.bought || 0) + '</b><span>приманок куплено в магазині гри</span></div><div><b>' + nf(share, share < 10 ? 1 : 0) + '%</b><span>усього улову в грі за період</span></div></div>';
-    if (x.days > 1 && s.n_prev) r += '<div class="rp__t" style="margin-top:10px">Попередні ' + x.days + ' ' + dWord(x.days) + ': ' + nf(s.n_prev) + ' риб. Зміна: <em>' + (s.n >= s.n_prev ? '+' : '−') + Math.round(100 * Math.abs(s.n - s.n_prev) / s.n_prev) + '%</em>.</div>';
+    if (x.days > 1 && s.n_prev) r += '<div class="rp__t" style="margin-top:10px">Попередні ' + x.days + ' ' + dWord(x.days) + ': ' + nf(s.n_prev) + ' риб. Зміна: <em>' + (s.n > 4 * s.n_prev ? '×' + nf(s.n / s.n_prev, s.n / s.n_prev < 10 ? 1 : 0) : (s.n >= s.n_prev ? '+' : '−') + Math.round(100 * Math.abs(s.n - s.n_prev) / s.n_prev) + '%') + '</em>.</div>';
     r += '<h2>Приманки</h2>';
     r += ids.map(function (id) {
       var l = lures[id] || { n: 0, kg: 0, p: 0, tr: 0 }, b = bought[id] || { n: 0, p: 0 };
