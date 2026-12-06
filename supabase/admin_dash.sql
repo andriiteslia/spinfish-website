@@ -415,3 +415,84 @@ begin
 end $$;
 revoke all on function public.sf_admin_gear(date, date, jsonb) from public, anon;
 grant execute on function public.sf_admin_gear(date, date, jsonb) to authenticated;
+
+-- 6.12: waters for a period — the «Водойми» page. Fish (op.lake, kg, sp; a trophy — kg ≥ rules.fish[sp].tk) and the Luska of the
+-- sales made in the period (sell op.fid → the fish's ledger row → its lake). p_map {"rhine": "de", …} — the lake's country (from
+-- the page; a lake not in it — «ua»): the countries count each player once. The same period before it — each lake's «was».
+-- Robots out (sf_admin_bots). Reads only.
+create or replace function public.sf_admin_lakes(p_from date, p_to date, p_map jsonb default '{}'::jsonb) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Europe/Kyiv')::date;
+  v_from date; v_to date; v_n integer; v_t0 timestamptz; v_t1 timestamptz; v_p0 timestamptz;
+  v_map jsonb := case when jsonb_typeof(p_map) = 'object' then p_map else '{}'::jsonb end;
+  r jsonb;
+begin
+  perform public.sf_admin_check();
+  v_to   := least(coalesce(p_to, v_today), v_today);
+  v_from := least(coalesce(p_from, v_to), v_to);
+  if v_to - v_from > 400 then v_from := v_to - 400; end if;
+  v_n  := v_to - v_from + 1;
+  v_t0 := v_from::timestamp at time zone 'Europe/Kyiv';
+  v_t1 := (v_to + 1)::timestamp at time zone 'Europe/Kyiv';
+  v_p0 := (v_from - v_n)::timestamp at time zone 'Europe/Kyiv';
+
+  with
+    rl as (select c.rules->'fish' f from public.server_config c where c.id = 1),
+    bots as (select b.user_id from public.sf_admin_bots() b),
+    fish as (select l.user_id, l.op->>'lake' lake, l.op->>'sp' sp, coalesce((l.op->>'kg')::numeric, 0) kg, l.created_at >= v_t0 cur,
+                    coalesce((l.op->>'kg')::numeric, 0) >= coalesce(((select f from rl)->(l.op->>'sp')->>'tk')::numeric, 1e9) tr
+               from public.wallet_ledger l
+              where l.ok and l.k = 'fish' and l.created_at >= v_p0 and l.created_at < v_t1 and l.op->>'lake' is not null
+                and l.user_id not in (select user_id from bots)),
+    cur as (select f.*, coalesce(v_map->>f.lake, 'ua') cc from fish f where f.cur),
+    sold as (select f.op->>'lake' lake, s.user_id, s.sum su
+               from public.wallet_ledger s join public.wallet_ledger f on f.user_id = s.user_id and f.id = s.op->>'fid' and f.k = 'fish'
+              where s.ok and s.k = 'sell' and s.created_at >= v_t0 and s.created_at < v_t1 and s.user_id not in (select user_id from bots)),
+    sl as (select lake, sum(su) su, count(*) n from sold group by lake)
+  select jsonb_build_object(
+    'at', now(), 'from', v_from, 'to', v_to, 'days', v_n, 'today', v_today,
+    'fish', (select count(*) from cur), 'anglers', (select count(distinct user_id) from cur), 'kg', (select round(coalesce(sum(kg), 0)) from cur),
+    'su', (select coalesce(sum(su), 0) from sold),
+    'lakes', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (
+        select c.lake id, count(*) n, count(distinct c.user_id) p, round(sum(c.kg), 1) kg, count(*) filter (where c.tr) tr, max(c.kg) best,
+               coalesce((select sl.su from sl where sl.lake = c.lake), 0) su, coalesce((select sl.n from sl where sl.lake = c.lake), 0) sold,
+               (select count(*) from fish f2 where not f2.cur and f2.lake = c.lake) n_prev,
+               (select jsonb_agg(y) from (select c2.sp, count(*) n from cur c2 where c2.lake = c.lake group by c2.sp order by 2 desc limit 3) y) sp
+          from cur c group by c.lake) x),
+    'countries', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (
+        select c.cc, count(*) n, count(distinct c.user_id) p, round(sum(c.kg)) kg,
+               (select coalesce(sum(s.su), 0) from sold s where coalesce(v_map->>s.lake, 'ua') = c.cc) su,
+               (select count(*) from fish f2 where not f2.cur and coalesce(v_map->>f2.lake, 'ua') = c.cc) n_prev
+          from cur c group by c.cc) x)
+  ) into r;
+  return r;
+end $$;
+revoke all on function public.sf_admin_lakes(date, date, jsonb) from public, anon;
+grant execute on function public.sf_admin_lakes(date, date, jsonb) to authenticated;
+
+-- 6.12: who is in the game right now — the «Водойми» page, every 30 s. In the game: the device sent its play time within 150 s
+-- (add_play — about once a minute while the player touches the screen; play_devices.updated_at); on the water: profiles.water_at
+-- within 150 s (the same as the friends' «онлайн»). The country — profiles.cc (none — «ua»), the lake — profiles.water_lake.
+-- Robots out. Reads only; no names.
+create or replace function public.sf_admin_online() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare r jsonb;
+begin
+  perform public.sf_admin_check();
+  with
+    d as (select pd.user_id, max(pd.updated_at) at, (array_agg(pd.plat order by pd.updated_at desc))[1] plat
+            from public.play_devices pd where pd.updated_at > now() - interval '150 seconds'
+             and pd.user_id not in (select b.user_id from public.sf_admin_bots() b) group by pd.user_id),
+    o as (select d.user_id, coalesce(d.plat, 'web') plat, coalesce(p.cc, 'ua') cc,
+                 case when p.water_at > now() - interval '150 seconds' then p.water_lake end lake
+            from d left join public.profiles p on p.user_id = d.user_id)
+  select jsonb_build_object('at', now(), 'n', (select count(*) from o), 'water', (select count(*) from o where lake is not null),
+    'plat', (select coalesce(jsonb_object_agg(plat, n), '{}'::jsonb) from (select plat, count(*) n from o group by plat) x),
+    'cc', (select coalesce(jsonb_object_agg(cc, n), '{}'::jsonb) from (select cc, count(*) n from o group by cc) x),
+    'lakes', (select coalesce(jsonb_object_agg(lake, n), '{}'::jsonb) from (select lake, count(*) n from o where lake is not null group by lake) x))
+  into r;
+  return r;
+end $$;
+revoke all on function public.sf_admin_online() from public, anon;
+grant execute on function public.sf_admin_online() to authenticated;
