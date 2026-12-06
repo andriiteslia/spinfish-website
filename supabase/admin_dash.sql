@@ -485,7 +485,7 @@ grant execute on function public.sf_admin_lakes(date, date, jsonb) to authentica
 -- 6.12: who is in the game right now — the «Водойми» page, every 30 s. In the game: the device sent its play time within 150 s
 -- (add_play — about once a minute while the player touches the screen; play_devices.updated_at); on the water: profiles.water_at
 -- within 150 s (the same as the friends' «онлайн»). The country — profiles.cc (none — «ua»), the lake — profiles.water_lake.
--- Robots out. Reads only; no names.
+-- Robots out. Reads only; no names (who — only account ids, for the dots in «Гравці»).
 create or replace function public.sf_admin_online() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare r jsonb;
@@ -501,7 +501,8 @@ begin
   select jsonb_build_object('at', now(), 'n', (select count(*) from o), 'water', (select count(*) from o where lake is not null),
     'plat', (select coalesce(jsonb_object_agg(plat, n), '{}'::jsonb) from (select plat, count(*) n from o group by plat) x),
     'cc', (select coalesce(jsonb_object_agg(cc, n), '{}'::jsonb) from (select cc, count(*) n from o group by cc) x),
-    'lakes', (select coalesce(jsonb_object_agg(lake, n), '{}'::jsonb) from (select lake, count(*) n from o where lake is not null group by lake) x))
+    'lakes', (select coalesce(jsonb_object_agg(lake, n), '{}'::jsonb) from (select lake, count(*) n from o where lake is not null group by lake) x),
+    'who', (select coalesce(jsonb_object_agg(user_id, coalesce(lake, '')), '{}'::jsonb) from o))   -- 6.12: хто саме (id → водойма або «») — для крапок у «Гравцях»
   into r;
   return r;
 end $$;
