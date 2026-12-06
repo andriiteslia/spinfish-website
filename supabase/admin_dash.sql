@@ -51,11 +51,22 @@ revoke all on function public.sf_admin_devs() from public, anon, authenticated;
 
 -- 4.12 (4): robots — not players: autotests (HeadlessChrome), emulators (sdk_gphone…) and Google Play's pre-launch phones
 -- (OnePlus8Pro on Android 11, a guest who has never caught a fish). The dashboard leaves them out of every number.
+-- Also robots by network: a guest who has never caught a fish and signed in from Apple's (build checks of TestFlight /
+-- App Review), Google's (Play pre-launch phones, crawlers) or Facebook's (link previews) networks.
+-- A real person there who caught a fish or signed in with Apple / Google stays a player.
 create or replace function public.sf_admin_bots() returns table (user_id uuid)
 language sql stable security definer set search_path = '' as $$
   select d.user_id from public.sf_admin_devs() d join auth.users u on u.id = d.user_id
    where d.k = 'test' or d.model ~* '^sdk_gphone'
       or (d.model = 'OnePlus8Pro' and d.os = 'Android 11' and u.is_anonymous
+          and not exists (select 1 from public.wallet_ledger l where l.user_id = d.user_id and l.k = 'fish' and l.ok))
+      or (u.is_anonymous
+          and exists (select 1 from auth.sessions s where s.user_id = d.user_id and s.ip::inet << any (array[
+                '17.0.0.0/8', '139.178.128.0/17', '144.178.0.0/18',
+                '66.249.64.0/19', '64.233.160.0/19', '74.125.0.0/16', '108.177.0.0/17', '142.250.0.0/15',
+                '172.253.0.0/16', '209.85.128.0/17',
+                '31.13.24.0/21', '31.13.64.0/18', '66.220.144.0/20', '69.63.176.0/20', '69.171.224.0/19',
+                '157.240.0.0/16', '173.252.64.0/18']::inet[]))
           and not exists (select 1 from public.wallet_ledger l where l.user_id = d.user_id and l.k = 'fish' and l.ok))
 $$;
 revoke all on function public.sf_admin_bots() from public, anon, authenticated;
