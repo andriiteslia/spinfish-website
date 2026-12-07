@@ -508,3 +508,34 @@ begin
 end $$;
 revoke all on function public.sf_admin_online() from public, anon;
 grant execute on function public.sf_admin_online() to authenticated;
+
+-- 7.12: Луска packs bought for real money — the «Покупки» page. Every purchase of the period (by paid_at, Kyiv days), tests too
+-- (the page counts them aside): store, pack, buyer's currency, total (with VAT), tax, revenue (the developer's, from Google — after
+-- the store's commission and the tax), country, the order's state, NBU rates of the day (rate_uah — UAH per unit of the currency,
+-- rate_usd — UAH per USD), refunded (ostate REFUNDED / voided_at). No tokens or order numbers. Reads only.
+create or replace function public.sf_admin_buys(p_from date, p_to date) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Europe/Kyiv')::date;
+  v_from date; v_to date; v_t0 timestamptz; v_t1 timestamptz;
+  r jsonb;
+begin
+  perform public.sf_admin_check();
+  v_to   := least(coalesce(p_to, v_today), v_today);
+  v_from := least(coalesce(p_from, v_to), v_to);
+  if v_to - v_from > 400 then v_from := v_to - 400; end if;
+  v_t0 := v_from::timestamp at time zone 'Europe/Kyiv';
+  v_t1 := (v_to + 1)::timestamp at time zone 'Europe/Kyiv';
+  select jsonb_build_object('at', now(), 'from', v_from, 'to', v_to, 'days', v_to - v_from + 1, 'today', v_today,
+    'rows', coalesce(jsonb_agg(jsonb_build_object(
+      'u', i.user_id, 'store', i.store, 'product', i.product, 'state', i.state, 'test', i.test, 'at', coalesce(i.paid_at, i.at),
+      'cur', i.currency, 'total', i.total, 'tax', i.tax, 'rev', i.revenue, 'cc', i.country, 'ostate', i.ostate,
+      'ru', i.rate_uah, 'rd', i.rate_usd, 'money', i.money_at is not null,
+      'back', (i.voided_at is not null or i.ostate = 'REFUNDED'), 'reason', i.void_reason) order by coalesce(i.paid_at, i.at)), '[]'::jsonb))
+    into r
+    from public.iap_receipts i
+   where coalesce(i.paid_at, i.at) >= v_t0 and coalesce(i.paid_at, i.at) < v_t1;
+  return r;
+end $$;
+revoke all on function public.sf_admin_buys(date, date) from public, anon;
+grant execute on function public.sf_admin_buys(date, date) to authenticated;
