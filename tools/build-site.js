@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261206a';                      // cache-busting for site.css
+const V = '20261208a';                      // cache-busting for site.css
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
@@ -43,7 +43,7 @@ const ld = (lang, desc) => `<script type="application/ld+json">${JSON.stringify(
     genre: lang === 'en' ? ['Fishing', 'Simulation', 'Sports'] : ['Риболовля', 'Симулятор', 'Спорт'],
     operatingSystem: 'iOS, Android', gamePlatform: ['iOS', 'Android'], inLanguage: ['uk', 'en'],
     image: `${ORIGIN}/assets/og${lang === 'en' ? '-en' : ''}.jpg`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    author: { '@type': 'Person', name: 'Andrii Teslia' } },
+    author: { '@type': 'Person', name: 'Andrii Teslia' }, sameAs: ['https://www.instagram.com/spinfishapp/'] },
   { '@type': 'WebSite', name: 'Spin Fish', url: `${ORIGIN}/`, inLanguage: lang },
 ] })}</script>`;
 const url = (lang, p) => `/${lang === 'en' ? 'en/' : ''}${PAGES[p].path}`;
@@ -105,7 +105,7 @@ ${body.trim()}
   <nav>${NAV.map((p) => `<a href="${url(lang, p)}">${PAGES[p][lang]}</a>`).join('')}</nav>
   <p>${t.write}: <a href="mailto:${EMAIL}">${EMAIL}</a></p>
   <p>${t.copy}</p>
-</div></footer>
+</div><a class="fab-ig" href="https://www.instagram.com/spinfishapp/" target="_blank" rel="noopener" aria-label="${lang === 'en' ? 'Spin Fish on Instagram (opens in a new tab)' : 'Instagram Spin Fish (відкриється в новій вкладці)'}"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.4 6.6h.01"/></svg></a></footer>
 <script>(function () { var t = document.querySelector('.top'); if (!t) return;   // 30.11 (E): the bar turns solid once the page is scrolled
   function f() { t.classList.toggle('is-solid', scrollY > 8); } f(); addEventListener('scroll', f, { passive: true }); })();</script>
 <script>(function () { var b = document.querySelector('.top__burger'), m = document.getElementById('topMenu'); if (!b || !m) return;   // phones: the menu under the burger
