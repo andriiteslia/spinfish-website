@@ -118,9 +118,9 @@ img { max-width: 100%; height: auto; display: block; }
 .hero__lead { margin: 0 auto; max-width: 620px; font-size: 18px; line-height: 1.55; color: rgba(255, 255, 255, .95); text-shadow: 0 1px 8px rgba(0, 40, 80, .3); }
 .stores { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
 .store { display: inline-flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 6px 22px; border-radius: 16px;
-  background: #0b2540; color: #fff; line-height: 1.15; text-align: left; text-decoration: none; box-shadow: 0 5px 0 rgba(0, 20, 40, .35); transition: transform .1s ease, box-shadow .1s ease; }
+  background: #0b2540; color: #fff; line-height: 1.15; text-align: left; text-decoration: none; box-shadow: 0 5px 0 #020b15; transition: transform .1s ease, box-shadow .1s ease; }
 .store:hover { color: #fff; }
-.store:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 20, 40, .35); }
+.store:active { transform: translateY(3px); box-shadow: 0 2px 0 #020b15; }   /* the dark button's edge — darker than the button, not a light grey */
 .store small { font-size: 11px; font-weight: 500; opacity: .75; }
 .store b { font-size: 18px; font-weight: 700; }
 .store.is-gold { background: linear-gradient(var(--gold1), var(--gold2)); color: var(--gold-ink); box-shadow: 0 5px 0 var(--gold-edge); }

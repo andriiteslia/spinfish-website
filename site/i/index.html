@@ -61,7 +61,15 @@
   // the code from the address: /i/K7M3PX or /en/i/K7M3PX (Netlify serves this page for /i/*)
   var m = location.pathname.match(/\/i\/([A-Za-z0-9]{6})\/?$/), box = document.getElementById('inv');
   var lang = (navigator.language || '').toLowerCase();
-  if ('uk' === 'uk' && m && !/^(uk|ru)/.test(lang)) { location.replace('/en' + location.pathname); return; }   // not Ukrainian — the English page
+  var picked = null;   // the language the person chose with УКР / ENG on this page — it wins over the browser's
+  try { picked = localStorage.getItem('spinfish.lang'); } catch (e) { /* private mode */ }
+  if ('uk' === 'uk' && m && !picked && !/^(uk|ru)/.test(lang)) { location.replace('/en' + location.pathname); return; }   // not Ukrainian — the English page
+  // УКР / ENG keep the code (/i/K7M3PX ↔ /en/i/K7M3PX) and remember the choice
+  if (m) [].forEach.call(document.querySelectorAll('.lang a'), function (a) {
+    var to = a.getAttribute('hreflang') === 'en' ? 'en' : 'uk';
+    a.href = (to === 'en' ? '/en/i/' : '/i/') + m[1].toUpperCase();
+    a.addEventListener('click', function () { try { localStorage.setItem('spinfish.lang', to); } catch (e) { /* private mode */ } });
+  });
   // the store links — when the game is out (until then the buttons say «скоро» and do nothing)
   var IOS = '';   // https://apps.apple.com/app/id<Apple ID>
   var AND = '';   // https://play.google.com/store/apps/details?id=app.spinfish.game
