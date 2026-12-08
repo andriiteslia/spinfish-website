@@ -343,11 +343,13 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 .inv__ico { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 20px; background: #1765b5; color: #fff; box-shadow: 0 5px 0 #0e4a86; }   /* 1.12: blue like the feature cards — white icon 5.9 : 1 */
 .inv h1 { margin: 16px 0 8px; font-size: clamp(26px, 4.4vw, 34px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
 .inv__lead { margin: 0 auto; max-width: 520px; color: var(--sub); font-size: 16px; line-height: 1.5; }
-.inv__code { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 28px auto 8px; max-width: 360px; height: 64px; padding: 0 12px 0 20px;
+.inv__code { display: flex; align-items: center; gap: 12px; margin: 28px auto 8px; max-width: 360px; min-height: 76px; padding: 12px 12px 12px 20px;
   border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
-.inv__code span { color: var(--sub); font-size: 14px; white-space: nowrap; }
-.inv__code b { flex: 1; font-size: 26px; letter-spacing: 4px; }
-.inv__code button { height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--pill); color: var(--pill-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+/* the label above the code, the code below — two lines, so a narrow phone or a big system font does not push the button out */
+.inv__val { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.inv__code span { color: var(--sub); font-size: 13px; line-height: 1.2; }
+.inv__code b { font-size: clamp(20px, 6.6vw, 26px); line-height: 1.15; letter-spacing: clamp(2px, 1vw, 4px); white-space: nowrap; }
+.inv__code button { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--pill); color: var(--pill-ink); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .inv__note { margin: 0 0 28px; color: var(--sub); font-size: 13px; }
 .inv__stores { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .inv__stores .store[aria-disabled="true"] { pointer-events: none; }   /* 30.11: the home page's store buttons; until the links exist — «Скоро в», not clickable */
