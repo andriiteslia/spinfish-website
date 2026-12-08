@@ -351,7 +351,9 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 .inv__code b { font-size: clamp(20px, 6.6vw, 26px); line-height: 1.15; letter-spacing: clamp(2px, 1vw, 4px); white-space: nowrap; }
 .inv__code button { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--pill); color: var(--pill-ink); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .inv__note { margin: 0 0 28px; color: var(--sub); font-size: 13px; }
-.inv__stores { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+/* the store buttons one under the other, as wide as the code box above */
+.inv__stores { display: flex; flex-direction: column; gap: 16px; max-width: 360px; margin: 0 auto; }
+.inv__stores .store { width: 100%; align-items: center; text-align: center; }
 .inv__stores .store[aria-disabled="true"] { pointer-events: none; }   /* 30.11: the home page's store buttons; until the links exist — «Скоро в», not clickable */
 .inv__steps { margin: 36px auto 0; max-width: 520px; padding: 0; list-style: none; text-align: left; display: grid; gap: 12px; }
 .inv__steps li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.45; }
