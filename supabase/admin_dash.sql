@@ -542,3 +542,32 @@ begin
 end $$;
 revoke all on function public.sf_admin_buys(date, date) from public, anon;
 grant execute on function public.sf_admin_buys(date, date) to authenticated;
+
+-- 11.12: «Шлях до покупки» — the steps in the shop of Луска from the game (shop_events, SQL 123 of the game), the period's
+-- Kyiv days, without the bots; per player, button, step, pack and code (the player — a short hash, no id). The page counts.
+create or replace function public.sf_admin_shop(p_from date, p_to date) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Europe/Kyiv')::date;
+  v_from date; v_to date;
+  r jsonb;
+begin
+  perform public.sf_admin_check();
+  v_to   := least(coalesce(p_to, v_today), v_today);
+  v_from := least(coalesce(p_from, v_to), v_to);
+  if v_to - v_from > 400 then v_from := v_to - 400; end if;
+  select jsonb_build_object('at', now(), 'from', v_from, 'to', v_to,
+    'since', (select min(day) from public.shop_events),
+    'rows', coalesce(jsonb_agg(jsonb_build_object('u', x.u, 's', x.src, 'e', x.step, 'p', x.pack, 'c', x.code, 'n', x.n,
+                                                  't0', x.t0, 't1', x.t1, 'pl', x.plat)), '[]'::jsonb))
+    into r
+    from (select left(md5(e.user_id::text), 10) u, e.src, e.step, e.pack, e.code, sum(e.n)::int n,
+                 min(e.first_at) t0, max(e.last_at) t1, max(e.plat) plat
+            from public.shop_events e
+           where e.day between v_from and v_to
+             and e.user_id not in (select b.user_id from public.sf_admin_bots() b)
+           group by 1, 2, 3, 4, 5) x;
+  return r;
+end $$;
+revoke all on function public.sf_admin_shop(date, date) from public, anon;
+grant execute on function public.sf_admin_shop(date, date) to authenticated;
