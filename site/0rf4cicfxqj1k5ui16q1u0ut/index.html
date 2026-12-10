@@ -325,6 +325,8 @@ select:hover { border-color: #d3d6dc; }
 .vhead b { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
 .vhead span { color: var(--mute); font-size: 13px; }
 .hb .lab .newd { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-left: 8px; vertical-align: middle; position: relative; top: -1px; }
+/* 10.12 час помилки */
+.ewhen { display: block; font-size: 12.5px; color: var(--mute); margin-bottom: 3px; }
 </style>
 </head>
 <body>
@@ -508,6 +510,14 @@ select:hover { border-color: #d3d6dc; }
   }
   function card(title, icon, body, extra) {
     return '<div class="card"><div class="card__hd"><h3>' + (icon ? ico(icon) : '') + esc(Tt(title)) + '</h3><div class="card__r">' + (extra || '') + infoBtn(title) + '</div></div>' + body + '</div>';
+  }
+  function errWhen(a, b) {   // 10.12: коли помилка була вперше й востаннє (київський час): «7 груд., 20:22–20:26»
+    if (!a) return '';
+    var o = { timeZone: 'Europe/Kyiv' }, A = new Date(a), B = new Date(b || a);
+    var dd = function (x) { return x.toLocaleDateString(LOC, { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'short' }); };
+    var tt = function (x) { return x.toLocaleTimeString(LOC, { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hour12: false }); };
+    if (dd(A) === dd(B)) return dd(A) + ', ' + tt(A) + (tt(A) !== tt(B) ? '–' + tt(B) : '');
+    return dd(A) + ' ' + tt(A) + ' – ' + dd(B) + ' ' + tt(B);
   }
   function list(rows) { return '<div class="rows">' + rows.map(function (r) { return '<div class="row"><span class="k">' + r[0] + '</span><span class="val">' + r[1] + '</span></div>'; }).join('') + '</div>'; }
 
@@ -962,7 +972,7 @@ select:hover { border-color: #d3d6dc; }
     var h = '<div class="g g4">' + kpi('Помилок сьогодні', 'heart', nf(x.err_today), T('учора за весь день — ') + nf(x.err_yday)) +
       kpi('Підозрілих гаманців', 'heart', nf(x.sus), T('ліміт за годину перевищено')) + kpi('Помилки Android, 30 дн.', 'heart', nf(ep.android || 0), T('разів')) + kpi('Помилки iOS, 30 дн.', 'heart', nf(ep.ios || 0), T('разів')) + '</div>';
     var top = x.err_top || [];
-    h += card('Часті помилки, 7 днів', 'heart', top.length ? list(top.map(function (r) { return [esc(r.msg) + ' <small style="color:var(--mute)">' + esc(r.plat || '') + ' · ' + esc(r.ver || '') + '</small>', nf(r.n) + ' <small>' + nf(r.p) + T(' гр.</small>')]; })) : T('<div class="empty">Помилок за тиждень немає</div>'));
+    h += card('Часті помилки, 7 днів', 'heart', top.length ? list(top.map(function (r) { return ['<span class="ewhen">' + errWhen(r.t0, r.t1) + '</span>' + esc(r.msg) + ' <small style="color:var(--mute)">' + esc(r.plat || '') + ' · ' + esc(r.ver || '') + '</small>', nf(r.n) + ' <small>' + nf(r.p) + T(' гр.</small>')]; })) : T('<div class="empty">Помилок за тиждень немає</div>'));
     $('view').innerHTML = h;
   };
 
@@ -1123,11 +1133,11 @@ select:hover { border-color: #d3d6dc; }
     'econ:Зароблено і витрачено': 'Стовпчики — скільки витратили, синя лінія — скільки заробили за кожну годину, день або тиждень.|Корисно: стрибки витрат зазвичай — нові товари, змагання, знижки.',
     'econ:Звідки Луска': 'З яких джерел гравці отримують Луску за період.|Добре: головне — продаж риби (гра про риболовлю).|Погано: якщо нагороди чи батли дають більше, ніж риба — баланс варто перевірити.',
     'econ:Куди йде Луска': 'На що гравці витрачають Луску за період.|Корисно: видно, що купують найбільше. Якщо на щось майже не витрачають — воно зайве або задороге.',
-    'health:Помилок сьогодні': 'Скільки разів у гравців сталась помилка гри сьогодні (гра сама надсилає їх на сервер).|Добре: 0 або кілька.|Погано: десятки — щось зламалось; дивись «Часті помилки» нижче.',
+    'health:Помилок сьогодні': 'Скільки разів у гравців сталась помилка гри сьогодні (гра сама надсилає їх на сервер; роботи Google і Apple не рахуються).|Добре: 0 або кілька.|Погано: десятки — щось зламалось; дивись «Часті помилки» нижче.',
     'health:Підозрілих гаманців': 'Гравці, в яких сервер помітив забагато за годину: риби, досвіду чи Луски з продажу.|Добре: 0.|Погано: є — можливо, хтось накручує; перевір гравця в «Гравцях» (позначка «підозра»).',
     'health:Помилки Android': 'Скільки разів помилка гри сталась на Android за 30 днів.|Порівнюй з iOS: якщо на одній платформі значно більше — проблема саме там.',
     'health:Помилки iOS': 'Скільки разів помилка гри сталась на iPhone за 30 днів.|Порівнюй з Android: якщо на одній платформі значно більше — проблема саме там.',
-    'health:Часті помилки': 'Найчастіші помилки за 7 днів: текст, платформа, версія гри, скільки разів і в скількох гравців.|Добре: список порожній.|Погано: одна помилка в багатьох гравців — її треба виправляти першою.',
+    'health:Часті помилки': 'Найчастіші помилки за 7 днів: коли була вперше й востаннє (київський час), текст, платформа, версія гри, скільки разів і в скількох гравців. Помилки роботів Google і Apple не рахуються.|Добре: список порожній.|Погано: одна помилка в багатьох гравців — її треба виправляти першою.',
     'players:Гравців': 'Усі акаунти, крім роботів Apple і Google Play, емуляторів і автотестів (їх видно лише у фільтрі «Роботи»): нік#тег, ім’я й email з Google / Apple, як увійшов, пристрій (з останнього входу), пуші, рівень, Луска, досвід, час у грі, риба, днів у грі, остання гра, мова, версія.|Крапка біля ніка: зелена (пульсує) — у грі зараз (за останні 2,5 хв; оновлюється кожні 30 с), синя — грав сьогодні, фіолетова — за останні 7 днів, сіра — давно або ще не грав. Наведи на крапку — побачиш, коли грав. Фільтр «Онлайн» — лише ті, хто зараз у грі.|Натисни на назву колонки, щоб сортувати. CSV — завантажити таблицю для Excel.'
   };
   var INFO_EN = {
@@ -1210,11 +1220,11 @@ select:hover { border-color: #d3d6dc; }
     "econ:Зароблено і витрачено": "Bars — how much was spent, blue line — how much was earned each hour, day or week.|Useful: spending jumps usually mean new items, tournaments, discounts.",
     "econ:Звідки Луска": "Where players get Luska from in the period.|Good: mostly fish sales (it is a fishing game).|Bad: if rewards or battles give more than fish, check the balance.",
     "econ:Куди йде Луска": "What players spend Luska on in the period.|Useful: shows what is bought most. If almost nothing is spent on something, it is unnecessary or too expensive.",
-    "health:Помилок сьогодні": "How many times a game error happened for players today (the game sends them to the server itself).|Good: 0 or a few.|Bad: dozens — something broke; see \"Frequent errors\" below.",
+    "health:Помилок сьогодні": "How many times a game error happened for players today (the game sends them to the server itself; Google and Apple bots are not counted).|Good: 0 or a few.|Bad: dozens — something broke; see \"Frequent errors\" below.",
     "health:Підозрілих гаманців": "Players for whom the server noticed too much in an hour: fish, XP or Luska from sales.|Good: 0.|Bad: some — maybe someone is cheating; check the player in \"Players\" (the \"suspect\" tag).",
     "health:Помилки Android": "How many times a game error happened on Android in 30 days.|Compare with iOS: if one platform has many more, the problem is there.",
     "health:Помилки iOS": "How many times a game error happened on iPhone in 30 days.|Compare with Android: if one platform has many more, the problem is there.",
-    "health:Часті помилки": "The most frequent errors in 7 days: text, platform, game version, how many times and for how many players.|Good: the list is empty.|Bad: one error for many players — fix it first.",
+    "health:Часті помилки": "The most frequent errors in 7 days: when first and last seen (Kyiv time), text, platform, game version, how many times and for how many players. Errors from Google and Apple bots are not counted.|Good: the list is empty.|Bad: one error for many players — fix it first.",
     "players:Гравців": "All accounts except Apple and Google Play bots, emulators and autotests (they are only in the \"Bots\" filter): nick#tag, name and email from Google / Apple, sign-in type, device (from the last sign-in), push, level, Luska, XP, play time, fish, days in the game, last played, language, version.|The dot next to the nick: green (pulsing) — in the game now (last 2.5 min; refreshes every 30 s), blue — played today, purple — in the last 7 days, grey — long ago or not yet. Hover the dot to see when they played. The \"Online\" filter shows only those in the game now.|Click a column name to sort. CSV — download the table for Excel."
   };
   function infoKey(title) {

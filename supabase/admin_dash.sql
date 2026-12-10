@@ -99,7 +99,10 @@ begin
        group by n),
     today_time as (select p.user_id, p.play_s, p.water_s from pd p where p.day = (select d from kd) and p.play_s > 0),
     who as (select user_id, coalesce(nullif(nick, ''), '?') || '#' || lpad(coalesce(tag, 0)::text, 4, '0') nick from public.profiles),
-    dv as (select * from public.sf_admin_devs() where user_id not in (select b.user_id from public.sf_admin_bots() b))
+    dv as (select * from public.sf_admin_devs() where user_id not in (select b.user_id from public.sf_admin_bots() b)),
+    -- 10.12: the game's errors without the bots (Google / Apple test phones) — like everywhere on the dashboard
+    ce as materialized (select c.* from public.client_errors c where c.day > (select d from kd) - 30
+                           and c.user_id not in (select b.user_id from public.sf_admin_bots() b))
   select jsonb_build_object(
     'at', now(),
     'day', (select d from kd),
@@ -161,11 +164,11 @@ begin
        'out_7d', (select coalesce(-sum(sum), 0) from led where d > (select d from kd) - 7 and sum < 0),
        'by_k', (select jsonb_agg(x) from (select k, sum(sum) s, count(*) n from led where d > (select d from kd) - 7 and sum <> 0 group by k order by abs(sum(sum)) desc) x)),
     'health', jsonb_build_object(
-       'err_today', (select coalesce(sum(n), 0) from public.client_errors where day = (select d from kd)),
-       'err_yday', (select coalesce(sum(n), 0) from public.client_errors where day = (select d from kd) - 1),
-       'err_top', (select jsonb_agg(x) from (select left(msg, 90) msg, plat, ver, sum(n) n, count(distinct user_id) p from public.client_errors where day > (select d from kd) - 7 group by 1, 2, 3 order by 4 desc limit 6) x),
+       'err_today', (select coalesce(sum(n), 0) from ce where day = (select d from kd)),
+       'err_yday', (select coalesce(sum(n), 0) from ce where day = (select d from kd) - 1),
+       'err_top', (select jsonb_agg(x) from (select left(msg, 90) msg, plat, ver, sum(n) n, count(distinct user_id) p, min(first_at) t0, max(last_at) t1 from ce where day > (select d from kd) - 7 group by 1, 2, 3 order by 4 desc, 7 desc limit 6) x),
        'sus', (select count(*) from public.wallets where sus is not null),
-       'err_plat', (select jsonb_object_agg(coalesce(plat, '?'), n) from (select plat, sum(n) n from public.client_errors where day > (select d from kd) - 30 group by plat) x)),
+       'err_plat', (select jsonb_object_agg(coalesce(plat, '?'), n) from (select plat, sum(n) n from ce group by plat) x)),
     'langs', (select jsonb_object_agg(coalesce(lang, '?'), n) from (select lang, count(*) n from public.profiles where user_id not in (select b.user_id from public.sf_admin_bots() b) group by lang) x),
     'countries', (select jsonb_agg(x) from (select coalesce(cc, '?') cc, count(*) n from public.profiles where user_id not in (select b.user_id from public.sf_admin_bots() b) group by cc order by 2 desc limit 10) x),
     'versions', (select jsonb_agg(x) from (select game_version v, count(*) n from public.wallets where updated_at > now() - interval '7 days' and user_id not in (select b.user_id from public.sf_admin_bots() b) group by 1 order by 2 desc limit 6) x)
