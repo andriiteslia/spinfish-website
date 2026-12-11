@@ -571,3 +571,136 @@ begin
 end $$;
 revoke all on function public.sf_admin_shop(date, date) from public, anon;
 grant execute on function public.sf_admin_shop(date, date) to authenticated;
+
+-- 12.12: UX and money metrics (Андрій 11.12, the GameAnalytics list + «Шлях гравця»). Bots excluded, Kyiv days.
+-- fix — fixed windows for «Огляд» (today, 7, 30 days): stickiness (DAU / MAU), weekly churn, back after a pause;
+-- the rest — the chosen period: purchases (payers, ARPU / ARPPU, repeat, the first purchase), revenue per newcomer by
+-- the week they came, newcomers (the first fish, no fish on day 1), guest → account, play hours to each level, who left
+-- (not played 7+ days: level, Луска, the last lake), what they play, battles, pushes and playing the next day, minutes between
+-- fish by lake, empty days on the water, errors by version and per 100 sessions. Only numbers; no ids, nicks or e-mails.
+create or replace function public.sf_admin_ux(p_from date, p_to date) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Europe/Kyiv')::date;
+  v_from date; v_to date;
+  r jsonb;
+begin
+  perform public.sf_admin_check();
+  v_to   := least(coalesce(p_to, v_today), v_today);
+  v_from := least(coalesce(p_from, v_to), v_to);
+  if v_to - v_from > 400 then v_from := v_to - 400; end if;
+  with
+    bot as materialized (select b.user_id from public.sf_admin_bots() b),
+    pd as materialized (select d.user_id, d.day, d.play_s, d.water_s, d.ses from public.play_days d
+                         where d.play_s > 0 and d.user_id not in (select user_id from bot)),
+    act as (select distinct user_id from pd where day between v_from and v_to),
+    acc as materialized (select u.id user_id, (u.created_at at time zone 'Europe/Kyiv')::date d0, u.created_at, u.is_anonymous anon
+                           from auth.users u where u.id not in (select user_id from bot)),
+    fish as materialized (select l.user_id, case when l.day ~ '^\d{4}-\d{2}-\d{2}$' then l.day::date else (l.created_at at time zone 'Europe/Kyiv')::date end as day, l.created_at,
+                                 l.op->>'lake' lake, (l.op->>'t')::bigint t
+                            from public.wallet_ledger l where l.k = 'fish' and l.ok and l.user_id not in (select user_id from bot)),
+    buy as materialized (select i.user_id, i.paid_at, (i.paid_at at time zone 'Europe/Kyiv')::date d,
+                                coalesce(i.total, 0) * coalesce(i.rate_uah, 0) uah,
+                                coalesce(i.total, 0) * coalesce(i.rate_uah, 0) / nullif(i.rate_usd, 0) usd
+                           from public.iap_receipts i
+                          where not i.test and i.state = 'ok' and i.voided_at is null and coalesce(i.ostate, '') <> 'REFUNDED'
+                            and i.user_id not in (select user_id from bot)),
+    newb as (select a.* from acc a where a.d0 between v_from and v_to and exists (select 1 from pd where pd.user_id = a.user_id)),
+    lastd as (select user_id, max(day) d from pd group by user_id),
+    gone as (select l.user_id, l.d, w.lvl, w.bal, p.water_lake from lastd l
+               left join public.wallets w on w.user_id = l.user_id left join public.profiles p on p.user_id = l.user_id
+              where l.d between v_from and least(v_to, v_today - 7))
+  select jsonb_build_object('at', now(), 'from', v_from, 'to', v_to,
+    'fix', jsonb_build_object(
+      'dau7', (select round(avg(c), 1) from (select day, count(distinct user_id) c from pd where day > v_today - 7 group by day) x),
+      'mau', (select count(distinct user_id) from pd where day > v_today - 30),
+      'wk_prev', (select count(distinct user_id) from pd where day between v_today - 13 and v_today - 7),
+      'wk_lost', (select count(distinct user_id) from pd where day between v_today - 13 and v_today - 7
+                    and user_id not in (select user_id from pd where day > v_today - 7)),
+      'back7', (select count(distinct a.user_id) from pd a where a.day > v_today - 7
+                  and exists (select 1 from pd p where p.user_id = a.user_id and p.day < a.day)
+                  and not exists (select 1 from pd p where p.user_id = a.user_id and p.day < a.day and p.day >= a.day - 7)),
+      'pay30', (select count(distinct user_id) from buy where d > v_today - 30),
+      'act30', (select count(distinct user_id) from pd where day > v_today - 30)),
+    'act', (select count(*) from act),
+    'back', (select count(distinct a.user_id) from pd a where a.day between v_from and v_to
+               and exists (select 1 from pd p where p.user_id = a.user_id and p.day < a.day)
+               and not exists (select 1 from pd p where p.user_id = a.user_id and p.day < a.day and p.day >= a.day - 7)),
+    'pay', (select jsonb_build_object('payers', count(distinct user_id), 'n', count(*), 'uah', round(sum(uah)::numeric, 2), 'usd', round(sum(usd)::numeric, 2),
+              'repeat', (select count(*) from (select user_id from buy where d between v_from and v_to group by 1 having count(*) > 1) x))
+              from buy where d between v_from and v_to),
+    'first', (select jsonb_build_object('n', count(*),
+                'days', round((percentile_cont(0.5) within group (order by extract(epoch from f.paid_at - a.created_at)) / 86400)::numeric, 1),
+                'lvl', percentile_cont(0.5) within group (order by f.lvl))
+                from (select b.user_id, min(b.paid_at) paid_at,
+                             (select max(e.val::int) from public.play_events e where e.user_id = b.user_id and e.kind = 'level' and e.val ~ '^\d+$' and e.at <= min(b.paid_at)) lvl
+                        from buy b group by b.user_id) f join acc a using (user_id)
+               where (f.paid_at at time zone 'Europe/Kyiv')::date between v_from and v_to),
+    'coh', (select coalesce(jsonb_agg(x order by x.wk desc), '[]') from (
+              select date_trunc('week', a.d0)::date wk, count(*) n,
+                     count(*) filter (where exists (select 1 from pd where pd.user_id = a.user_id and pd.day > v_today - 7)) now7,
+                     count(*) filter (where exists (select 1 from buy where buy.user_id = a.user_id)) payers,
+                     round(coalesce(sum((select sum(uah) from buy where buy.user_id = a.user_id)), 0)::numeric, 2) uah,
+                     round(coalesce(sum((select sum(usd) from buy where buy.user_id = a.user_id)), 0)::numeric, 2) usd
+                from newb a group by 1 order by 1 desc limit 12) x),
+    'nov', (select jsonb_build_object('n', count(*),
+              'fish1', (select percentile_cont(0.5) within group (order by e.play_s) from public.play_events e where e.kind = 'fish1' and e.user_id in (select user_id from newb)),
+              'got1', (select count(*) from public.play_events e where e.kind = 'fish1' and e.user_id in (select user_id from newb)),
+              'nofish1', count(*) filter (where not exists (select 1 from fish f where f.user_id = n.user_id
+                                         and f.day = (select min(day) from pd where pd.user_id = n.user_id))))
+              from newb n),
+    'acct', (select jsonb_build_object('n', count(*), 'linked', count(*) filter (where not n.anon),
+              'fishAt', (select percentile_cont(0.5) within group (order by c) from (
+                  select (select count(*) from fish f where f.user_id = n2.user_id and f.created_at < i.at) c
+                    from newb n2 join lateral (select min(x.created_at) as at from auth.identities x where x.user_id = n2.user_id and x.provider in ('google', 'apple')) i on i.at is not null
+                   where not n2.anon) y))
+              from newb n),
+    'lvl', (select coalesce(jsonb_agg(x order by x.lv), '[]') from (
+              select e.val::int lv, count(distinct e.user_id) n, round(percentile_cont(0.5) within group (order by e.play_s)) s
+                from public.play_events e where e.kind = 'level' and e.val ~ '^\d+$' and e.user_id not in (select user_id from bot)
+                 and (e.at at time zone 'Europe/Kyiv')::date between v_from and v_to group by 1) x),
+    'gone', (select coalesce(jsonb_agg(x order by x.b), '[]') from (
+              select case when coalesce(lvl, 1) <= 2 then 1 when lvl <= 5 then 3 when lvl <= 10 then 6 when lvl <= 20 then 11 else 21 end b,
+                     count(*) n, round(percentile_cont(0.5) within group (order by coalesce(bal, 0))) bal,
+                     mode() within group (order by water_lake) lake
+                from gone group by 1) x),
+    'feat', jsonb_build_object(
+      'battle', (select count(distinct u) from (select a u from public.battles where (created_at at time zone 'Europe/Kyiv')::date between v_from and v_to
+                                                 union select b from public.battles where b_paid and (created_at at time zone 'Europe/Kyiv')::date between v_from and v_to) x where u in (select user_id from act)),
+      'fest', (select count(distinct user_id) from public.fest_entries where day between v_from and v_to and user_id in (select user_id from act)),
+      'friends', (select count(*) from act where exists (select 1 from public.friends f where f.a = act.user_id or f.b = act.user_id)),
+      'invite', (select count(distinct inviter) from public.invites where inviter in (select user_id from act)),
+      'fly', (select count(distinct user_id) from public.wallet_ledger where k in ('fly', 'flyp', 'flypass') and case when day ~ '^\d{4}-\d{2}-\d{2}$' then day::date else (created_at at time zone 'Europe/Kyiv')::date end between v_from and v_to and user_id in (select user_id from act)),
+      'lure', (select count(distinct user_id) from public.wallet_ledger where k = 'buy' and case when day ~ '^\d{4}-\d{2}-\d{2}$' then day::date else (created_at at time zone 'Europe/Kyiv')::date end between v_from and v_to and user_id in (select user_id from act)),
+      'fix', (select count(distinct user_id) from public.wallet_ledger where k in ('fix', 'rodfix') and case when day ~ '^\d{4}-\d{2}-\d{2}$' then day::date else (created_at at time zone 'Europe/Kyiv')::date end between v_from and v_to and user_id in (select user_id from act))),
+    'bt', (select jsonb_build_object('n', count(*), 'acc', count(*) filter (where b_paid), 'fin', count(*) filter (where b_paid and a_kg is not null and b_kg is not null),
+                                     'gone', count(*) filter (where state = 'gone' and not coalesce(b_paid, false)))
+             from public.battles where (created_at at time zone 'Europe/Kyiv')::date between v_from and v_to and a not in (select user_id from bot)),
+    'push', (select coalesce(jsonb_agg(x order by x.n desc), '[]') from (
+              select p.kind k, count(*) n, count(distinct p.user_id) u,
+                     count(*) filter (where exists (select 1 from pd where pd.user_id = p.user_id
+                        and pd.day = (p.at at time zone 'Europe/Kyiv')::date + 1)) back
+                from public.push_log p where (p.at at time zone 'Europe/Kyiv')::date between v_from and v_to and p.user_id not in (select user_id from bot)
+               group by 1) x),
+    'gap', (select coalesce(jsonb_agg(x order by x.n desc), '[]') from (
+              select lake, count(*) n, count(distinct user_id) u, round((percentile_cont(0.5) within group (order by g) / 60000.0)::numeric, 1) as min
+                from (select user_id, lake, t - lag(t) over (partition by user_id, lake, day order by t) as g
+                        from fish where day between v_from and v_to and t is not null and lake is not null) z
+               where g is null or g between 0 and 1800000 group by lake) x),
+    'empty', (select jsonb_build_object('days', count(*) filter (where water_s >= 600),
+                'empty', count(*) filter (where water_s >= 600 and not exists (select 1 from fish f where f.user_id = pd.user_id and f.day = pd.day)),
+                'u', count(distinct user_id) filter (where water_s >= 600 and not exists (select 1 from fish f where f.user_id = pd.user_id and f.day = pd.day)))
+                from pd where day between v_from and v_to),
+    'err', jsonb_build_object(
+      'ses', (select coalesce(sum(ses), 0) from pd where day between v_from and v_to),
+      'n', (select coalesce(sum(n), 0) from public.client_errors where day between v_from and v_to and user_id not in (select user_id from bot)),
+      'ver', (select coalesce(jsonb_agg(x order by x.v desc), '[]') from (
+                select c.ver v, sum(c.n) n, count(distinct c.user_id) u,
+                       (select count(*) from public.wallets w where w.game_version = c.ver and w.user_id not in (select user_id from bot)) on_ver
+                  from public.client_errors c where c.day between v_from and v_to and c.user_id not in (select user_id from bot)
+                 group by c.ver order by c.ver desc limit 8) x))
+  ) into r;
+  return r;
+end $$;
+revoke all on function public.sf_admin_ux(date, date) from public, anon;
+grant execute on function public.sf_admin_ux(date, date) to authenticated;
