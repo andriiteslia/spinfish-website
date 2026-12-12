@@ -704,3 +704,106 @@ begin
 end $$;
 revoke all on function public.sf_admin_ux(date, date) from public, anon;
 grant execute on function public.sf_admin_ux(date, date) to authenticated;
+
+-- 12.12: one player's card on «Гравці» (the side panel; Андрій 12.12, variant B — by tabs). Reads only. The list row already
+-- has who / device / level / Луска; this adds: profile and privacy, progress from the cloud save (streak, lakes, species
+-- seen), fish (count, kg, trophies, released, sold, the biggest, favourite lake / lure, species, lake records, weekly
+-- league), friends / blocks / invites, battles, contests, day awards, Луска by kind, purchases, the shop steps, pushes,
+-- errors. The phone's own settings (sound, live water, 3D rod, hand) are not on the server.
+create or replace function public.sf_admin_player(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Europe/Kyiv')::date;
+  v_wk date := date_trunc('week', (now() at time zone 'Europe/Kyiv')::date)::date;
+  r jsonb;
+begin
+  perform public.sf_admin_check();
+  if p_id is null or not exists (select 1 from auth.users where id = p_id) then return null; end if;
+  with
+    rl as (select c.rules->'fish' f from public.server_config c where c.id = 1),
+    led as materialized (select l.k, l.sum, l.op, l.created_at from public.wallet_ledger l where l.user_id = p_id and l.ok),
+    fish as (select op->>'sp' sp, op->>'lake' lake, split_part(op->>'lure', '|', 1) lure, nullif(split_part(op->>'lure', '|', 2), '') size,
+                    coalesce((op->>'kg')::numeric, 0) kg, created_at,
+                    coalesce((op->>'kg')::numeric, 0) >= coalesce(((select f from rl)->(op->>'sp')->>'tk')::numeric, 1e9) tr
+               from led where k = 'fish'),
+    sv as (select s.data->'prog' p from public.saves s where s.user_id = p_id order by s.updated_at desc nulls last limit 1),
+    bt as (select b.*, (b.a = p_id) me_a from public.battles b where (b.a = p_id or b.b = p_id))
+  select jsonb_build_object(
+    'id', p_id,
+    'prof', (select jsonb_build_object('nick', pr.nick, 'tag', pr.tag, 'ava', pr.ava, 'lang', pr.lang, 'cc', pr.cc,
+               'hidden', pr.hidden, 'board_off', pr.board_off, 'online_off', pr.online_off, 'pub', pr.pub,
+               'water_at', pr.water_at, 'water_lake', pr.water_lake, 'nick_at', pr.nick_at, 'created', pr.created_at)
+               from public.profiles pr where pr.user_id = p_id),
+    'acct', (select jsonb_build_object('created', u.created_at, 'signin', u.last_sign_in_at, 'anon', u.is_anonymous,
+               'prov', (select coalesce(jsonb_agg(jsonb_build_object('p', i.provider, 'at', i.created_at) order by i.created_at), '[]') from auth.identities i where i.user_id = p_id))
+               from auth.users u where u.id = p_id),
+    'wal', (select jsonb_build_object('bal', w.bal, 'earned', w.earned, 'rew', w.rew, 'spent', w.spent, 'iap', w.iap, 'lvl', w.lvl,
+               'xp', w.xp, 'karma', w.karma, 'sus', w.sus is not null, 'ver', w.game_version, 'upd', w.updated_at)
+               from public.wallets w where w.user_id = p_id),
+    'prog', (select jsonb_build_object('streak', p->'streak',
+               'lakes', (select count(*) from jsonb_array_elements_text(case when jsonb_typeof(p->'lakes') = 'array' then p->'lakes' else '[]' end)),
+               'forever', (select count(*) from jsonb_object_keys(case when jsonb_typeof(p->'all') = 'object' then p->'all' else '{}' end)),
+               'seen_lakes', (select count(*) from jsonb_object_keys(case when jsonb_typeof(p->'seen') = 'object' then p->'seen' else '{}' end)),
+               'seen_sp', (select count(distinct k2) from jsonb_each(case when jsonb_typeof(p->'seen') = 'object' then p->'seen' else '{}' end) e,
+                             jsonb_object_keys(case when jsonb_typeof(e.value) = 'object' then e.value else '{}' end) k2),
+               'lures_got', (select count(*) from jsonb_object_keys(case when jsonb_typeof(p->'got') = 'object' then p->'got' else '{}' end)),
+               'first_done', coalesce((p->'first'->>'all')::boolean, false))
+               from sv),
+    'play', (select jsonb_build_object('days', count(*) filter (where play_s > 0), 'play_s', sum(play_s), 'water_s', sum(water_s), 'ses', sum(ses),
+               'first', min(day) filter (where play_s > 0), 'last', max(day) filter (where play_s > 0),
+               'd7', count(*) filter (where play_s > 0 and day > v_today - 7), 'd30', count(*) filter (where play_s > 0 and day > v_today - 30),
+               'plat', (select jsonb_object_agg(coalesce(plat, '?'), n) from (select plat, count(*) n from public.play_days where user_id = p_id and play_s > 0 group by 1) x))
+               from public.play_days where user_id = p_id),
+    'fish', (select jsonb_build_object('n', count(*), 'kg', round(coalesce(sum(kg), 0), 1), 'tr', count(*) filter (where tr),
+               'sp', count(distinct sp), 'lakes', count(distinct lake),
+               'rel', (select count(*) from led where k = 'rel'), 'sold', (select count(*) from led where k = 'sell'),
+               'sold_su', (select coalesce(sum(sum), 0) from led where k = 'sell'),
+               'big', (select jsonb_build_object('sp', sp, 'kg', kg, 'lake', lake, 'lure', lure, 'size', size, 'at', created_at) from fish order by kg desc, created_at limit 1),
+               'lake', (select jsonb_build_object('k', lake, 'n', count(*)) from fish group by lake order by count(*) desc limit 1),
+               'lure', (select jsonb_build_object('k', lure, 'n', count(*)) from fish where lure <> '' group by lure order by count(*) desc limit 1),
+               'd7', count(*) filter (where created_at > now() - interval '7 days'))
+               from fish),
+    'tops', (select coalesce(jsonb_agg(x order by x.kg desc), '[]') from (select sp, max(kg) kg from fish group by sp order by 2 desc limit 6) x),
+    'recs', (select coalesce(jsonb_agg(jsonb_build_object('lake', bl.lake, 'sp', bl.sp, 'kg', bl.kg) order by bl.kg desc), '[]')
+               from public.board_lake bl where bl.user_id = p_id
+                and bl.kg >= (select max(b2.kg) from public.board_lake b2 where b2.lake = bl.lake and b2.sp = bl.sp)),
+    'week', (select jsonb_build_object('kg', bw.kg, 'place', (select count(*) + 1 from public.board_week b2 where b2.wk = bw.wk and b2.kg > bw.kg),
+               'of', (select count(*) from public.board_week b2 where b2.wk = bw.wk)) from public.board_week bw where bw.user_id = p_id and bw.wk = v_wk),
+    'league', (select coalesce(jsonb_agg(jsonb_build_object('week', week, 'lg', lg, 'place', place, 'prize', prize) order by week desc), '[]') from public.league_wins where user_id = p_id),
+    'soc', jsonb_build_object(
+      'friends', (select count(*) from public.friends where a = p_id or b = p_id),
+      'req_in', (select count(*) from public.friend_req where target = p_id and state = 'wait'),
+      'blocked', (select count(*) from public.blocks where blocker = p_id),
+      'blocked_by', (select count(*) from public.blocks where blocked = p_id),
+      'invited', (select count(*) from public.invites where inviter = p_id),
+      'invited_by', exists (select 1 from public.invites where invitee = p_id)),
+    'bt', (select jsonb_build_object('n', count(*) filter (where b_paid), 'sent', count(*) filter (where me_a),
+               'win', count(*) filter (where b_paid and a_kg is not null and b_kg is not null and (case when me_a then a_kg > b_kg else b_kg > a_kg end)),
+               'loss', count(*) filter (where b_paid and a_kg is not null and b_kg is not null and (case when me_a then a_kg < b_kg else b_kg < a_kg end)),
+               'gone', count(*) filter (where state = 'gone' and not coalesce(b_paid, false)),
+               'stake', coalesce(sum(case when b_paid then stake end), 0),
+               'won_su', (select coalesce(sum(sum), 0) from led where k = 'battle'), 'last', max(created_at))
+               from bt),
+    'fest', (select jsonb_build_object('n', count(*), 'best', min(place), 'top3', count(*) filter (where place <= 3), 'prize', coalesce(sum(prize), 0),
+               'last', (select coalesce(jsonb_agg(x order by x.day desc), '[]') from (select day, place, pts, prize, cc,
+                          (select count(*) from public.fest_entries f2 where f2.day = f.day and coalesce(f2.cc, '') = coalesce(f.cc, '')) of
+                          from public.fest_entries f where f.user_id = p_id order by day desc limit 5) x))
+               from public.fest_entries where user_id = p_id),
+    'awards', (select coalesce(jsonb_agg(jsonb_build_object('day', day, 'kind', kind, 'prize', prize) order by day desc), '[]') from (select * from public.day_awards where user_id = p_id order by day desc limit 8) a),
+    'luska', (select coalesce(jsonb_agg(x order by abs(x.su) desc), '[]') from (select k, count(*) n, sum(sum) su from led where k <> 'fish' group by k) x),
+    'iap', (select jsonb_build_object('n', count(*) filter (where not test), 'test', count(*) filter (where test),
+               'uah', round(coalesce(sum(total * rate_uah) filter (where not test and state = 'ok' and voided_at is null), 0)::numeric, 2),
+               'back', count(*) filter (where voided_at is not null or ostate = 'REFUNDED'), 'last', max(paid_at))
+               from public.iap_receipts where user_id = p_id),
+    'shop', (select jsonb_object_agg(step, n) from (select step, sum(n) n from public.shop_events where user_id = p_id group by step) x),
+    'push', jsonb_build_object(
+      'tokens', (select coalesce(jsonb_agg(distinct platform), '[]') from public.push_tokens where user_id = p_id),
+      'prefs', (select to_jsonb(pp) - 'user_id' from public.push_prefs pp where pp.user_id = p_id),
+      'sent30', (select count(*) from public.push_log where user_id = p_id and at > now() - interval '30 days')),
+    'err', (select jsonb_build_object('n', coalesce(sum(n), 0), 'last', max(last_at)) from public.client_errors where user_id = p_id and day > v_today - 30),
+    'bot', p_id in (select b.user_id from public.sf_admin_bots() b)
+  ) into r;
+  return r;
+end $$;
+revoke all on function public.sf_admin_player(uuid) from public, anon;
+grant execute on function public.sf_admin_player(uuid) to authenticated;
