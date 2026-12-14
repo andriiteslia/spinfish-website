@@ -59,7 +59,7 @@ function frame(lang, page, body) {
   const title = isHome ? P[lang] : `${P[lang]} — Spin Fish`;
   const desc = (P.desc && P.desc[lang]) || t.desc;
   // 1.12: the phone menu — the store buttons, one under the other (like the home page's: until the real links — to the home page)
-  const stores = `<div class="top__menu-stores"><a class="store is-gold" href="${url(lang, 'home')}" data-store="ios"><small>${t.soonIos}</small><b>App Store</b></a><a class="store" href="https://play.google.com/store/apps/details?id=app.spinfish.game&amp;hl=${lang}" data-store="android" rel="noopener"><small>${t.get}</small><b>Google Play</b></a></div>`;
+  const stores = `<div class="top__menu-stores"><a class="store is-gold" href="${url(lang, 'home')}" data-store="ios"><small>${t.soonIos}</small><b>App Store</b></a><a class="gp" href="https://play.google.com/store/apps/details?id=app.spinfish.game&amp;hl=${lang}" data-store="android" rel="noopener"><img src="/assets/google-play-${lang}.svg" alt="${t.get} Google Play" width="190" height="56"></a></div>`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>

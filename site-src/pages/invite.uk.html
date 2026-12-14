@@ -8,7 +8,7 @@
 <p class="inv__lead inv__none">Посилання без коду. Попросіть друга надіслати його ще раз — у грі: Профіль → «Запросити друга».</p>
 <div class="inv__stores">
 <a class="store is-gold" id="invIos" href="#" aria-disabled="true"><small>Скоро в</small><b>App Store</b></a>
-<a class="store" id="invAnd" href="#" aria-disabled="true"><small>Скоро в</small><b>Google Play</b></a>
+<a class="gp" id="invAnd" href="https://play.google.com/store/apps/details?id=app.spinfish.game&amp;hl=uk" rel="noopener"><img src="/assets/google-play-uk.svg" alt="Завантажити з Google Play" width="190" height="56"></a>
 </div>
 <ol class="inv__steps">
 <li><span>1</span>Встановіть Spin Fish з App Store або Google Play.</li>
@@ -32,10 +32,7 @@
   });
   // the store links — when the game is out (until then the buttons say «скоро» and do nothing)
   var IOS = '';   // https://apps.apple.com/app/id<Apple ID>
-  var AND = 'https://play.google.com/store/apps/details?id=app.spinfish.game&hl=uk';
   var ios = document.getElementById('invIos');
-  var and = document.getElementById('invAnd');
-  if (AND) { and.href = AND; and.removeAttribute('aria-disabled'); and.querySelector('small').textContent = 'Завантажити з'; }
   if (IOS) { ios.href = IOS; ios.removeAttribute('aria-disabled'); ios.querySelector('small').textContent = 'Завантажити в'; }
   if (!m) { box.className += ' is-none'; return; }
   var code = m[1].toUpperCase();

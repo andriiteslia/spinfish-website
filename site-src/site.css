@@ -431,3 +431,18 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 @keyframes fab-fly { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes fab-sh { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.75); opacity: .6; } }
 @media (max-width: 760px) { .fab-ig { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); } }
+
+/* 14.12: Google Play — the official badge as it is (Google's rules: no change of colour or proportions, clear space ≥ ¼ of its height,
+   not smaller than the store button next to it); the same 56 px height as «Скоро в App Store», which takes the badge's width.
+   Wide screens: side by side; phones: one under the other, centred. */
+.gp { display: inline-block; flex: none; line-height: 0; border-radius: 9px; }
+.gp img { display: block; width: auto; height: 56px; }
+.stores .store, .inv__stores .store, .top__menu-stores .store { width: 190px; min-height: 56px; box-sizing: border-box; padding-left: 12px; padding-right: 12px; align-items: center; text-align: center; }
+.stores { gap: 16px; }
+@media (max-width: 760px) {
+  .stores { flex-direction: column; align-items: center; }
+  .top__menu-stores { justify-items: center; gap: 16px; }
+}
+.inv__stores { align-items: center; }
+/* 14.12: phones — no Instagram sticker under the store buttons; the round button at the bottom right is enough */
+@media (max-width: 760px) { .ig-st { display: none; } }
