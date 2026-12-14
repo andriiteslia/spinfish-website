@@ -32,9 +32,9 @@ const NAV = ['support', 'privacy', 'terms', 'delete'];   // the footer: all four
 const MORE = ['privacy', 'terms', 'delete'];             // the header: «Підтримка» + these three under «Додатково»
 const T = {
   uk: { desc: 'Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.',
-    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Пишіть нам', skip: 'До змісту', soon: 'Скоро в', soonIos: 'Скоро в' },
+    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Пишіть нам', skip: 'До змісту', soon: 'Скоро в', soonIos: 'Скоро в', get: 'Завантажити з' },
   en: { desc: 'Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.',
-    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content', soon: 'Coming soon to', soonIos: 'Coming soon to the' },
+    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content', soon: 'Coming soon to', soonIos: 'Coming soon to the', get: 'Get it on' },
 };
 // 1.12 (SEO): what Google reads about the game — the app (free, iOS / Android, two languages) and the site
 const ld = (lang, desc) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
@@ -59,7 +59,7 @@ function frame(lang, page, body) {
   const title = isHome ? P[lang] : `${P[lang]} — Spin Fish`;
   const desc = (P.desc && P.desc[lang]) || t.desc;
   // 1.12: the phone menu — the store buttons, one under the other (like the home page's: until the real links — to the home page)
-  const stores = `<div class="top__menu-stores"><a class="store is-gold" href="${url(lang, 'home')}" data-store="ios"><small>${t.soonIos}</small><b>App Store</b></a><a class="store" href="${url(lang, 'home')}" data-store="android"><small>${t.soon}</small><b>Google Play</b></a></div>`;
+  const stores = `<div class="top__menu-stores"><a class="store is-gold" href="${url(lang, 'home')}" data-store="ios"><small>${t.soonIos}</small><b>App Store</b></a><a class="store" href="https://play.google.com/store/apps/details?id=app.spinfish.game&amp;hl=${lang}" data-store="android" rel="noopener"><small>${t.get}</small><b>Google Play</b></a></div>`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>

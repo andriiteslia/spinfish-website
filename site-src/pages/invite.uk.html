@@ -32,10 +32,10 @@
   });
   // the store links — when the game is out (until then the buttons say «скоро» and do nothing)
   var IOS = '';   // https://apps.apple.com/app/id<Apple ID>
-  var AND = '';   // https://play.google.com/store/apps/details?id=app.spinfish.game
+  var AND = 'https://play.google.com/store/apps/details?id=app.spinfish.game&hl=uk';
   var ios = document.getElementById('invIos');
   var and = document.getElementById('invAnd');
-  if (AND) { and.href = AND; and.removeAttribute('aria-disabled'); and.querySelector('small').textContent = 'Завантажити в'; }
+  if (AND) { and.href = AND; and.removeAttribute('aria-disabled'); and.querySelector('small').textContent = 'Завантажити з'; }
   if (IOS) { ios.href = IOS; ios.removeAttribute('aria-disabled'); ios.querySelector('small').textContent = 'Завантажити в'; }
   if (!m) { box.className += ' is-none'; return; }
   var code = m[1].toUpperCase();
