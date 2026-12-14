@@ -12,7 +12,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'site-src');
 const OUT = path.join(ROOT, 'site');
-const V = '20261208c';                      // cache-busting for site.css
+// cache-busting for site.css: its own content hash, so a changed stylesheet always gets a new address (a hand-kept date was forgotten once — phones kept the old styles)
+const V = require('crypto').createHash('md5').update(fs.readFileSync(path.join(SRC, 'site.css'))).digest('hex').slice(0, 8);
 const ORIGIN = 'https://spinfish.app';
 const EMAIL = 'support@spinfish.app';
 
