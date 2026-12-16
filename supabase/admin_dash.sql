@@ -267,7 +267,18 @@ begin
     s_act as (select k, count(distinct user_id) n, round(avg(play_s) / 60.0, 1) m from pdc group by k),
     s_new as (select k, count(*) n from uc group by k),
     s_fish as (select k, count(*) n, round(sum(kg), 1) kg, count(distinct user_id) p from fish group by k),
-    s_econ as (select k, sum(sum) filter (where sum > 0) i, -sum(sum) filter (where sum < 0) o from ledc group by k),
+    -- 16.12: rows whose balance jump their own sum does not explain (see 'chk')
+    gp as (select user_id, at, g from (
+             select user_id, created_at at, bal - lag(bal) over (partition by user_id order by created_at, seq) - case when ok then sum else 0 end g
+               from public.wallet_ledger
+              where created_at < v_t1 and bal is not null
+                and user_id in (select distinct user_id from ledc)) q
+            where at >= v_t0 and g <> 0),
+    -- 16.12: stakes / battle payouts / contest fees and prizes only move Луска between players — not new and not gone;
+    -- only the game's share (the battle fee, the contest cut — their net) counts as gone (or new, if a bucket pays out more)
+    s_econ as (select k, coalesce(sum(sum) filter (where sum > 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')), 0) + greatest(0, coalesce(sum(sum) filter (where op_k in ('stake', 'battle', 'bback')), 0)) + greatest(0, coalesce(sum(sum) filter (where op_k in ('fjoin', 'fest')), 0)) i,
+                         coalesce(-sum(sum) filter (where sum < 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')), 0) + greatest(0, -coalesce(sum(sum) filter (where op_k in ('stake', 'battle', 'bback')), 0)) + greatest(0, -coalesce(sum(sum) filter (where op_k in ('fjoin', 'fest')), 0)) o
+                 from ledc group by k),
     ret as (
       select x.n, count(*) cohort, round(100.0 * count(*) filter (where exists (
                select 1 from public.play_days p where p.user_id = uc.id and p.day = uc.d0 + x.n and p.play_s > 0)) / nullif(count(*), 0)) pct
@@ -345,12 +356,32 @@ begin
        'big', (select jsonb_agg(x) from (select f.sp, f.kg, f.lake, w.nick from fish f left join who w using (user_id) order by f.kg desc limit 5) x)),
     'econ', jsonb_build_object(
        'bal', (select coalesce(sum(bal), 0) from public.wallets),
-       'in', (select coalesce(sum(sum), 0) from ledc where sum > 0),
-       'out', (select coalesce(-sum(sum), 0) from ledc where sum < 0),
-       'in_prev', (select coalesce(sum(sum), 0) from led where sum > 0 and created_at < v_t0),
-       'out_prev', (select coalesce(-sum(sum), 0) from led where sum < 0 and created_at < v_t0),
-       'spenders', (select count(distinct user_id) from ledc where sum < 0),
-       'by_k', (select jsonb_agg(x) from (select op_k k, sum(sum) s, count(*) n from ledc where sum <> 0 group by op_k order by abs(sum(sum)) desc) x))
+       'in', (select coalesce(sum(sum) filter (where sum > 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')), 0) + greatest(0, coalesce(sum(sum) filter (where op_k in ('stake', 'battle', 'bback')), 0)) + greatest(0, coalesce(sum(sum) filter (where op_k in ('fjoin', 'fest')), 0)) from ledc),
+       'out', (select coalesce(-sum(sum) filter (where sum < 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')), 0) + greatest(0, -coalesce(sum(sum) filter (where op_k in ('stake', 'battle', 'bback')), 0)) + greatest(0, -coalesce(sum(sum) filter (where op_k in ('fjoin', 'fest')), 0)) from ledc),
+       'in_prev', (select coalesce(sum(sum) filter (where sum > 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')), 0) + greatest(0, coalesce(sum(sum) filter (where op_k in ('stake', 'battle', 'bback')), 0)) + greatest(0, coalesce(sum(sum) filter (where op_k in ('fjoin', 'fest')), 0)) from led where created_at < v_t0),
+       'out_prev', (select coalesce(-sum(sum) filter (where sum < 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')), 0) + greatest(0, -coalesce(sum(sum) filter (where op_k in ('stake', 'battle', 'bback')), 0)) + greatest(0, -coalesce(sum(sum) filter (where op_k in ('fjoin', 'fest')), 0)) from led where created_at < v_t0),
+       'spenders', (select count(distinct user_id) from ledc where sum < 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')),
+       'by_k', (select jsonb_agg(x) from (
+                  select op_k k, sum(sum) s, count(*) n from ledc where sum <> 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest') group by op_k
+                  union all select 'bfee', sum(sum), count(*) filter (where op_k = 'stake') from ledc where op_k in ('stake', 'battle', 'bback') having sum(sum) <> 0
+                  union all select 'fcut', sum(sum), count(*) filter (where op_k = 'fjoin') from ledc where op_k in ('fjoin', 'fest') having sum(sum) <> 0
+                  order by 2 desc) x),
+       -- 16.12: between players — battles started in the period (sf_battle_pay: refunds, the winner's bank less the fee) and
+       -- the contests' fees and prizes in the period
+       'xfer', (select jsonb_build_object(
+                  'bt_n', count(*), 'bt_staked', coalesce(sum(st), 0), 'bt_back', coalesce(sum(st) filter (where state = 'gone'), 0),
+                  'bt_played', coalesce(sum(st) filter (where state = 'done'), 0), 'bt_paid', coalesce(sum(pay) filter (where state = 'done'), 0),
+                  'bt_open', coalesce(sum(st) filter (where state not in ('done', 'gone')), 0),
+                  'f_fee', (select coalesce(-sum(sum), 0) from ledc where op_k = 'fjoin'), 'f_prize', (select coalesce(sum(sum), 0) from ledc where op_k = 'fest'))
+                  from (select x.state, x.stake * ((case when x.a_paid then 1 else 0 end) + (case when coalesce(x.b_paid, false) then 1 else 0 end)) st,
+                               public.sf_battle_pay(x, x.a) + case when x.b is null then 0 else public.sf_battle_pay(x, x.b) end pay
+                          from public.battles x where x.created_at >= v_t0 and x.created_at < v_t1
+                           and x.a not in (select b.user_id from public.sf_admin_bots() b)) y),
+       -- 16.12: balance check — every ledger row keeps the balance after it (bal); a jump in bal that its own sum does not
+       -- explain was made outside the ledger (a hand correction in the base): these must be zero
+       'chk', (select jsonb_build_object('led', (select coalesce(sum(sum), 0) from ledc), 'off', coalesce(sum(g), 0), 'off_n', count(*),
+                  'rows', (select jsonb_agg(z) from (select w.nick, g.at, g.g from gp g left join who w using (user_id) order by abs(g.g) desc limit 5) z))
+                 from gp))
   ) into r;
   return r;
 end $$;
