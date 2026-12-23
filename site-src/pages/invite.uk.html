@@ -7,7 +7,7 @@
 <p class="inv__note" id="invNote">Код можна ввести в перші 3 дні гри: Профіль → «Маєте код друга?»</p>
 <p class="inv__lead inv__none">Посилання без коду. Попросіть друга надіслати його ще раз — у грі: Профіль → «Запросити друга».</p>
 <div class="inv__stores">
-<a class="store is-gold" id="invIos" href="https://apps.apple.com/app/id6829544942" rel="noopener"><small>Завантажити в</small><b>App Store</b></a>
+<a class="asb" id="invIos" href="https://apps.apple.com/app/id6829544942" rel="noopener"><img src="/assets/app-store-uk.svg" alt="Завантажити в App Store" width="168" height="56"></a>
 <a class="gp" id="invAnd" href="https://play.google.com/store/apps/details?id=app.spinfish.game&amp;hl=uk" rel="noopener"><img src="/assets/google-play-uk.svg" alt="Завантажити з Google Play" width="190" height="56"></a>
 </div>
 <ol class="inv__steps">
@@ -30,10 +30,6 @@
     a.href = (to === 'en' ? '/en/i/' : '/i/') + m[1].toUpperCase();
     a.addEventListener('click', function () { try { localStorage.setItem('spinfish.lang', to); } catch (e) { /* private mode */ } });
   });
-  // the store links — when the game is out (until then the buttons say «скоро» and do nothing)
-  var IOS = 'https://apps.apple.com/app/id6829544942';   // the App Store since 23.12.2026
-  var ios = document.getElementById('invIos');
-  if (IOS) { ios.href = IOS; ios.removeAttribute('aria-disabled'); ios.querySelector('small').textContent = 'Завантажити в'; }
   if (!m) { box.className += ' is-none'; return; }
   var code = m[1].toUpperCase();
   document.getElementById('invCode').textContent = code;
