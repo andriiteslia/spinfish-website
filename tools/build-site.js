@@ -33,9 +33,9 @@ const NAV = ['support', 'privacy', 'terms', 'delete'];   // the footer: all four
 const MORE = ['privacy', 'terms', 'delete'];             // the header: «Підтримка» + these three under «Додатково»
 const T = {
   uk: { desc: 'Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.',
-    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Пишіть нам', skip: 'До змісту', soon: 'Скоро в', soonIos: 'Скоро в', get: 'Завантажити з' },
+    home: 'Головна', menu: 'Меню', docs: 'Документи', more: 'Додатково', about: 'Про гру', screens: 'Як це виглядає', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Пишіть нам', skip: 'До змісту', soon: 'Скоро в', soonIos: 'Завантажити в', get: 'Завантажити з' },
   en: { desc: 'Spin Fish is a mobile spinning fishing game: swipe to cast, retrieve, strike and play the fish on the waters of Ukraine and Europe.',
-    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content', soon: 'Coming soon to', soonIos: 'Coming soon to the', get: 'Get it on' },
+    home: 'Home', menu: 'Menu', docs: 'Documents', more: 'More', about: 'About the game', screens: 'How it looks', copy: '© 2026 Spin Fish · Andrii Teslia, Ivano-Frankivsk, Ukraine', write: 'Write to us', skip: 'Skip to content', soon: 'Coming soon to', soonIos: 'Download on the', get: 'Get it on' },
 };
 // 1.12 (SEO): what Google reads about the game — the app (free, iOS / Android, two languages) and the site
 const ld = (lang, desc) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
@@ -44,7 +44,7 @@ const ld = (lang, desc) => `<script type="application/ld+json">${JSON.stringify(
     genre: lang === 'en' ? ['Fishing', 'Simulation', 'Sports'] : ['Риболовля', 'Симулятор', 'Спорт'],
     operatingSystem: 'iOS, Android', gamePlatform: ['iOS', 'Android'], inLanguage: ['uk', 'en'],
     image: `${ORIGIN}/assets/og${lang === 'en' ? '-en' : ''}.jpg`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    author: { '@type': 'Person', name: 'Andrii Teslia' }, sameAs: ['https://www.instagram.com/spinfishapp/'] },
+    author: { '@type': 'Person', name: 'Andrii Teslia' }, sameAs: ['https://www.instagram.com/spinfishapp/', 'https://apps.apple.com/app/id6829544942', 'https://play.google.com/store/apps/details?id=app.spinfish.game'] },
   { '@type': 'WebSite', name: 'Spin Fish', url: `${ORIGIN}/`, inLanguage: lang },
 ] })}</script>`;
 const url = (lang, p) => `/${lang === 'en' ? 'en/' : ''}${PAGES[p].path}`;
@@ -60,7 +60,7 @@ function frame(lang, page, body) {
   const title = isHome ? P[lang] : `${P[lang]} — Spin Fish`;
   const desc = (P.desc && P.desc[lang]) || t.desc;
   // 1.12: the phone menu — the store buttons, one under the other (like the home page's: until the real links — to the home page)
-  const stores = `<div class="top__menu-stores"><a class="store is-gold" href="${url(lang, 'home')}" data-store="ios"><small>${t.soonIos}</small><b>App Store</b></a><a class="gp" href="https://play.google.com/store/apps/details?id=app.spinfish.game&amp;hl=${lang}" data-store="android" rel="noopener"><img src="/assets/google-play-${lang}.svg" alt="${t.get} Google Play" width="190" height="56"></a></div>`;
+  const stores = `<div class="top__menu-stores"><a class="store is-gold" href="https://apps.apple.com/app/id6829544942" data-store="ios" rel="noopener"><small>${t.soonIos}</small><b>App Store</b></a><a class="gp" href="https://play.google.com/store/apps/details?id=app.spinfish.game&amp;hl=${lang}" data-store="android" rel="noopener"><img src="/assets/google-play-${lang}.svg" alt="${t.get} Google Play" width="190" height="56"></a></div>`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -143,7 +143,7 @@ fs.copyFileSync(path.join(SRC, 'site.css'), path.join(OUT, 'assets', 'site.css')
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 const pages = Object.keys(PAGES).filter((p) => !PAGES[p].noindex);
 // 1.12 (SEO): the date of the last change and both languages of every page
-const LASTMOD = '2026-12-03';   // change when the pages change
+const LASTMOD = '2026-12-23';   // change when the pages change
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${
   pages.flatMap((p) => ['uk', 'en'].map((l) => `  <url><loc>${ORIGIN}${url(l, p)}</loc><lastmod>${LASTMOD}</lastmod>${
     ['uk', 'en'].map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${url(a, p)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${url('uk', p)}"/></url>`)).join('\n')}\n</urlset>\n`);
