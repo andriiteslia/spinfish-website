@@ -167,6 +167,10 @@ begin
        'err_today', (select coalesce(sum(n), 0) from ce where day = (select d from kd)),
        'err_yday', (select coalesce(sum(n), 0) from ce where day = (select d from kd) - 1),
        'err_top', (select jsonb_agg(x) from (select left(msg, 90) msg, plat, ver, sum(n) n, count(distinct user_id) p, min(first_at) t0, max(last_at) t1 from ce where day > (select d from kd) - 7 group by 1, 2, 3 order by 4 desc, 7 desc limit 6) x),
+       -- 25.12: every error of the 30 days (one row = a player, a day and an error), newest first — the «Усі помилки» list
+       'err_all', (select jsonb_agg(x) from (select c.user_id u, w.nick, left(c.msg, 300) msg, left(c.src, 160) src, c.place, left(c.stack, 800) stack,
+                     c.plat, c.ver, c.n, c.first_at t0, c.last_at t1
+                     from ce c left join who w using (user_id) order by c.last_at desc nulls last limit 500) x),
        'sus', (select count(*) from public.wallets where sus is not null),
        'err_plat', (select jsonb_object_agg(coalesce(plat, '?'), n) from (select plat, sum(n) n from ce group by plat) x)),
     'langs', (select jsonb_object_agg(coalesce(lang, '?'), n) from (select lang, count(*) n from public.profiles where user_id not in (select b.user_id from public.sf_admin_bots() b) group by lang) x),
