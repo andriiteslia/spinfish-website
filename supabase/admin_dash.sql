@@ -366,7 +366,10 @@ begin
        'out_prev', (select coalesce(-sum(sum) filter (where sum < 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')), 0) + greatest(0, -coalesce(sum(sum) filter (where op_k in ('stake', 'battle', 'bback')), 0)) + greatest(0, -coalesce(sum(sum) filter (where op_k in ('fjoin', 'fest')), 0)) from led where created_at < v_t0),
        'spenders', (select count(distinct user_id) from ledc where sum < 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest')),
        'by_k', (select jsonb_agg(x) from (
-                  select op_k k, sum(sum) s, count(*) n from ledc where sum <> 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest') group by op_k
+                  select case when op_k = 'tackle' and op->>'item' = 'frames' then 'frames'   -- 30.12: унікальні речі — окремими рядками
+                              when op_k = 'tackle' and op->>'item' in ('edspin', 'er4000', 'epe12', 'edcast', 'em200', 'epe20') then 'edition'
+                              when op_k in ('fix', 'rodfix') and op->>'item' in ('edspin', 'er4000', 'epe12', 'edcast', 'em200', 'epe20') then 'edfix'
+                              else op_k end k, sum(sum) s, count(*) n from ledc where sum <> 0 and op_k not in ('stake', 'battle', 'bback', 'fjoin', 'fest') group by 1
                   union all select 'bfee', sum(sum), count(*) filter (where op_k = 'stake') from ledc where op_k in ('stake', 'battle', 'bback') having sum(sum) <> 0
                   union all select 'fcut', sum(sum), count(*) filter (where op_k = 'fjoin') from ledc where op_k in ('fjoin', 'fest') having sum(sum) <> 0
                   order by 2 desc) x),
@@ -842,3 +845,75 @@ begin
 end $$;
 revoke all on function public.sf_admin_player(uuid) from public, anon;
 grant execute on function public.sf_admin_player(uuid) to authenticated;
+
+-- 30.12: «Унікальні речі» (з 29.12, гра 2.85): що й скільки купують за Луску — Медальйон удачі і Щаслива кепка (k = 'luck', op.item),
+-- «Підняти кльов» (k = 'up', op.lake), 4 рамки аватарки і снасті SF Edition (k = 'tackle', op.item), ремонт SF Edition (k = 'fix' / 'rodfix',
+-- op.item — речі Edition). Лише журнал Луски, без роботів; період — як у sf_admin_range (київські дні, до 400). Тільки читає.
+create or replace function public.sf_admin_uniq(p_from date, p_to date) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Europe/Kyiv')::date;
+  v_from date; v_to date; v_n integer; v_g text;
+  v_t0 timestamptz; v_t1 timestamptz; v_p0 timestamptz;
+  r jsonb;
+begin
+  perform public.sf_admin_check();
+  v_to   := least(coalesce(p_to, v_today), v_today);
+  v_from := least(coalesce(p_from, v_to), v_to);
+  if v_to - v_from > 400 then v_from := v_to - 400; end if;
+  v_n  := v_to - v_from + 1;
+  v_g  := case when v_n = 1 then 'hour' when v_n <= 92 then 'day' else 'week' end;
+  v_t0 := v_from::timestamp at time zone 'Europe/Kyiv';
+  v_t1 := (v_to + 1)::timestamp at time zone 'Europe/Kyiv';
+  v_p0 := (v_from - v_n)::timestamp at time zone 'Europe/Kyiv';
+
+  with
+    b as (
+      select to_char(x, 'YYYY-MM-DD"T"HH24') k from generate_series(v_from::timestamp, v_from::timestamp + interval '23 hours', interval '1 hour') x where v_g = 'hour'
+      union all
+      select to_char(x, 'YYYY-MM-DD') from generate_series(v_from::timestamp, v_to::timestamp, interval '1 day') x where v_g = 'day'
+      union all
+      select to_char(x, 'YYYY-MM-DD') from generate_series(date_trunc('week', v_from::timestamp), v_to::timestamp, interval '1 week') x where v_g = 'week'),
+    l as (select user_id, created_at, -sum s, op->>'lake' lake,
+                 case when k = 'luck' then op->>'item' when k = 'up' then 'up' when k in ('fix', 'rodfix') then 'edfix' else op->>'item' end it,
+                 case v_g when 'hour' then to_char(created_at at time zone 'Europe/Kyiv', 'YYYY-MM-DD"T"HH24')
+                          when 'day'  then to_char(created_at at time zone 'Europe/Kyiv', 'YYYY-MM-DD')
+                          else to_char(date_trunc('week', created_at at time zone 'Europe/Kyiv'), 'YYYY-MM-DD') end bk
+            from public.wallet_ledger
+           where ok and sum < 0 and created_at >= v_p0 and created_at < v_t1
+             and (k in ('luck', 'up')
+                  or (k = 'tackle' and op->>'item' in ('frames', 'edspin', 'er4000', 'epe12', 'edcast', 'em200', 'epe20'))
+                  or (k in ('fix', 'rodfix') and op->>'item' in ('edspin', 'er4000', 'epe12', 'edcast', 'em200', 'epe20')))
+             and user_id not in (select x.user_id from public.sf_admin_bots() x)),
+    lc as (select * from l where created_at >= v_t0),
+    who as (select user_id, coalesce(nullif(nick, ''), '?') || '#' || lpad(coalesce(tag, 0)::text, 4, '0') nick from public.profiles)
+  select jsonb_build_object(
+    'at', now(), 'from', v_from, 'to', v_to, 'days', v_n, 'g', v_g, 'today', v_today,
+    'items', (select coalesce(jsonb_agg(x order by x.s desc), '[]'::jsonb) from (
+                select it, count(*) n, count(distinct user_id) p, sum(s) s,
+                       (select count(*) from (select 1 from lc c2 where c2.it = lc.it group by c2.user_id having count(*) > 1) q) rep
+                  from lc group by it) x),
+    'prev', (select coalesce(jsonb_object_agg(it, jsonb_build_object('n', n, 's', s)), '{}'::jsonb) from (
+                select it, count(*) n, sum(s) s from l where created_at < v_t0 group by it) x),
+    'series', (select coalesce(jsonb_agg(jsonb_build_object('k', b.k, 's', coalesce(e.s, 0), 'n', coalesce(e.n, 0), 'p', coalesce(e.p, 0)) order by b.k), '[]'::jsonb)
+                 from b left join (select bk, sum(s) s, count(*) n, count(distinct user_id) p from lc group by bk) e on e.bk = b.k),
+    'lakes', (select coalesce(jsonb_agg(x order by x.n desc), '[]'::jsonb) from (
+                select lake, count(*) n, count(distinct user_id) p, sum(s) s, max(created_at) last from lc where it = 'up' group by lake) x),
+    'buyers', (select coalesce(jsonb_agg(x order by x.s desc, x.last desc), '[]'::jsonb) from (
+                select a.user_id u, w.nick, a.n, a.s, a.last, (select jsonb_object_agg(i.it, i.c) from (select c.it, count(*) c from lc c where c.user_id = a.user_id group by c.it) i) its
+                  from (select user_id, count(*) n, sum(s) s, max(created_at) last from lc group by user_id) a left join who w using (user_id)) x),
+    'now', jsonb_build_object(
+       'medal', (select count(distinct user_id) from l where it = 'medal' and created_at > now() - interval '24 hours'),
+       'cap', (select count(distinct user_id) from l where it = 'cap' and created_at > now() - interval '24 hours'),
+       'up', (select coalesce(jsonb_agg(distinct lake), '[]'::jsonb) from l where it = 'up' and created_at > now() - interval '15 minutes')),
+    -- усе, що пішло з гри за період (як «Пішло з гри» в Економіці: без ставок і внесків, з комісією батлів і часткою змагань), — для частки
+    'out', (select coalesce(-sum(sum) filter (where sum < 0 and k not in ('stake', 'battle', 'bback', 'fjoin', 'fest', 'iapback')), 0)
+                   + greatest(0, -coalesce(sum(sum) filter (where k in ('stake', 'battle', 'bback')), 0))
+                   + greatest(0, -coalesce(sum(sum) filter (where k in ('fjoin', 'fest')), 0))
+              from public.wallet_ledger where ok and created_at >= v_t0 and created_at < v_t1
+               and user_id not in (select x.user_id from public.sf_admin_bots() x))
+  ) into r;
+  return r;
+end $$;
+revoke all on function public.sf_admin_uniq(date, date) from public, anon;
+grant execute on function public.sf_admin_uniq(date, date) to authenticated;
