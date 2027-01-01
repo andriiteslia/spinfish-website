@@ -16,14 +16,14 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fixel-display-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fixel-display-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=a1dc372a">
+<link rel="stylesheet" href="/assets/site.css?v=e511f828">
 <meta property="og:title" content="Запрошення в Spin Fish — Spin Fish">
 <meta property="og:description" content="Spin Fish — мобільна гра про спінінгову риболовлю: закид свайпом, проводка, підсічка й виважування на водоймах України та Європи.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spin Fish">
 <meta property="og:url" content="https://spinfish.app/i/">
 <meta property="og:locale" content="uk_UA">
-<meta property="og:image" content="https://spinfish.app/assets/og.jpg?v=a1dc372a">
+<meta property="og:image" content="https://spinfish.app/assets/og.jpg?v=e511f828">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -42,7 +42,7 @@
 <section class="inv" id="inv">
 <span class="inv__ico"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span>
 <h1>Друг запрошує вас у Spin&nbsp;Fish</h1>
-<p class="inv__lead">Spin Fish — спінінгова риболовля на водоймах України та Європи. Встановіть гру, введіть код друга — і ви одразу станете друзями в грі. Коли дійдете до 5 рівня, ви обоє отримаєте 250 Луски і пачку приманок.</p>
+<p class="inv__lead">Spin Fish — спінінгова риболовля на водоймах України та Європи. Встановіть гру, введіть код друга<span class="inv__fr"> — і ви одразу станете друзями в грі</span>. Коли дійдете до 5 рівня, ви обоє отримаєте 250 Луски і пачку приманок.</p>
 <div class="inv__code"><div class="inv__val"><span>Код друга</span><b id="invCode">——————</b></div><button type="button" id="invCopy">Скопіювати</button></div>
 <p class="inv__note" id="invNote">Код можна ввести в перші 3 дні гри: Профіль → «Маєте код друга?»</p>
 <p class="inv__lead inv__none">Посилання без коду. Попросіть друга надіслати його ще раз — у грі: Профіль → «Запросити друга».</p>
@@ -59,7 +59,7 @@
 </div>
 <script>(function () {
   // the code from the address: /i/K7M3PX or /en/i/K7M3PX (Netlify serves this page for /i/*)
-  var m = location.pathname.match(/\/i\/([A-Za-z0-9]{6})\/?$/), box = document.getElementById('inv');
+  var m = location.pathname.match(/\/i\/([A-Za-z0-9]{3,16})\/?$/), box = document.getElementById('inv');
   var lang = (navigator.language || '').toLowerCase();
   var picked = null;   // the language the person chose with УКР / ENG on this page — it wins over the browser's
   try { picked = localStorage.getItem('spinfish.lang'); } catch (e) { /* private mode */ }
@@ -73,6 +73,9 @@
   if (!m) { box.className += ' is-none'; return; }
   var code = m[1].toUpperCase();
   document.getElementById('invCode').textContent = code;
+  // a blogger's code (KRASKO, BOZHENKO…): a player's own one is always 6 signs without 0 O 1 I — no «you become friends» then
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) box.className += ' is-blog';
+  if (code.length > 6) box.className += ' is-long';
   document.getElementById('invCopy').addEventListener('click', function () {
     var b = this, done = function () { b.textContent = 'Скопійовано'; };
     if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () {}); else done();

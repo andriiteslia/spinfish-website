@@ -359,6 +359,8 @@ main { padding-bottom: 0; flex: 1 0 auto; }
 .inv__steps li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.45; }
 .inv__steps li > span { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
 .inv__none { display: none; }
+.inv.is-blog .inv__fr { display: none; }   /* a blogger's code: no friendship */
+.inv.is-long .inv__code b { font-size: clamp(16px, 5vw, 22px); letter-spacing: 1px; white-space: normal; overflow-wrap: anywhere; }   /* up to 16 signs */
 .inv.is-none .inv__code, .inv.is-none .inv__note { display: none; }
 .inv.is-none .inv__none { display: block; margin-top: 12px; }
 .inv.is-none .inv__stores { margin-top: 28px; }
